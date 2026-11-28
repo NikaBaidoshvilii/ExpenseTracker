@@ -96,3 +96,46 @@ POST {{ExpenseTracker_HostAddress}}/auth/manage/info
 Content-Type: application/json
 
 { "oldPassword": "Demo123!", "newPassword": "Hacked123!" }
+
+###
+
+GET {{ExpenseTracker_HostAddress}}/budgets
+
+###
+
+POST {{ExpenseTracker_HostAddress}}/budgets
+Content-Type: application/json
+
+{ "category": "Food", "amount": 300 }
+
+###
+
+POST {{ExpenseTracker_HostAddress}}/budgets
+Content-Type: application/json
+
+{ "category": " food ", "amount": 500 }
+
+###
+
+POST {{ExpenseTracker_HostAddress}}/budgets
+Content-Type: application/json
+
+{ "category": "", "amount": -5 }
+
+###
+
+PUT {{ExpenseTracker_HostAddress}}/budgets/1
+Content-Type: application/json
+
+{ "category": "Food", "amount": 400 }
+
+###
+
+PUT {{ExpenseTracker_HostAddress}}/budgets/9999
+Content-Type: application/json
+
+{ "category": "Food", "amount": 400 }
+
+###
+
+DELETE {{ExpenseTracker_HostAddress}}/budgets/1

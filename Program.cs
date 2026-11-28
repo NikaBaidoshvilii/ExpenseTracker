@@ -41,6 +41,8 @@ app.MapGet("/ping", () => "pong");
 
 app.MapExpenseEndpoints();
 
+app.MapBudgetEndpoints();
+
 app.MapGroup("/auth").AddEndpointFilter(async (context, next) =>
 {
     var request = context.HttpContext.Request;

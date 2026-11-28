@@ -3,4 +3,9 @@ record ExpenseResponse(int Id, string Title, decimal Amount, string Category, Da
 {
     public static ExpenseResponse From(Expense e) => new(e.Id, e.Title, e.Amount, e.Category, e.Date);
 }
+record BudgetRequest(string Category, decimal Amount);
+record BudgetResponse(int Id, string Category, decimal Amount)
+{
+    public static BudgetResponse From(Budget b) => new(b.Id, b.Category, b.Amount);
+}
 record CategoryTotal(string Category, decimal Total);
