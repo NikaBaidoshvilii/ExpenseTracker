@@ -8,4 +8,5 @@ record BudgetResponse(int Id, string Category, decimal Amount)
 {
     public static BudgetResponse From(Budget b) => new(b.Id, b.Category, b.Amount);
 }
+record BudgetStatus(string Category, decimal Budget, decimal Spent, decimal Remaining, decimal PercentUsed);
 record CategoryTotal(string Category, decimal Total);

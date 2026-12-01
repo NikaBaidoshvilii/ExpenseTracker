@@ -19,6 +19,43 @@ static class BudgetEndpoints
             return Results.Ok(budgets);
         });
 
+        group.MapGet("/status", async (int? month, int? year, AppDbContext db, ClaimsPrincipal user) =>
+        {
+            var userId = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            var selectedMonth = month ?? today.Month;
+            var selectedYear = year ?? today.Year;
+
+            if (selectedMonth < 1 || selectedMonth > 12)
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    ["month"] = ["Month must be between 1 and 12."]
+                });
+            }
+
+            var budgets = await db.Budgets.Where(b => b.UserId == userId).ToListAsync();
+
+            var expenses = await db.Expenses
+                .Where(e => e.UserId == userId && e.Date.Month == selectedMonth && e.Date.Year == selectedYear)
+                .ToListAsync();
+
+            var status = budgets.Select(b =>
+            {
+                var spent = expenses
+                    .Where(e => e.Category.Trim().ToLower() == b.Category.ToLower())
+                    .Sum(e => e.Amount);
+
+                var remaining = b.Amount - spent;
+                var percentUsed = Math.Round(spent / b.Amount * 100, 1);
+
+                return new BudgetStatus(b.Category, b.Amount, spent, remaining, percentUsed);    
+            }).ToList();
+
+            return Results.Ok(status);
+        });
+
         group.MapPost("", async (BudgetRequest request, AppDbContext db, ClaimsPrincipal user) =>
         {
             var userId = user.FindFirstValue(ClaimTypes.NameIdentifier)!;

@@ -139,3 +139,7 @@ Content-Type: application/json
 ###
 
 DELETE {{ExpenseTracker_HostAddress}}/budgets/1
+
+###
+
+GET {{ExpenseTracker_HostAddress}}/budgets/status?month=11&year=2026
