@@ -4,7 +4,16 @@ import ExpenseList from "./components/ExpenseList";
 import Filters from "./components/Filters";
 import ExpenseForm from "./components/ExpenseForm";
 import AuthForm from "./components/AuthForm";
-import type { CategoryTotal, ExpenseRequest, ExpenseResponse, FormValues, UserInfo, ValidationProblem } from "./types";
+import type {
+  CategoryTotal,
+  ExpenseRequest,
+  ExpenseResponse,
+  FormValues,
+  UserInfo,
+  ValidationProblem,
+  BudgetStatus,
+} from "./types";
+import BudgetList from "./components/BudgetList";
 
 const emptyForm: FormValues = { title: "", amount: "", category: "", date: "" };
 
@@ -20,6 +29,7 @@ function App() {
   const [filterYear, setFilterYear] = useState("");
   const [filterCategory, setFilterCategory] = useState("");
   const [summary, setSummary] = useState<CategoryTotal[]>([]);
+  const [budgetStatus, setBudgetStatus] = useState<BudgetStatus[]>([]);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -75,6 +85,31 @@ function App() {
 
       const data: CategoryTotal[] = await response.json();
       setSummary(data);
+    });
+
+    function getFilterQuery() {
+      const params = new URLSearchParams();
+
+      if (filterMonth) params.set("month", filterMonth);
+      if (filterYear) params.set("year", filterYear);
+
+      const text = params.toString();
+      return text ? `?${text}` : "";
+    }
+  }, [filterMonth, filterYear, expenses, userEmail]);
+
+  useEffect(() => {
+    if (userEmail === null) return;
+
+    fetch(`/budgets/status${getFilterQuery()}`).then(async (response) => {
+      if (response.status === 401) {
+        setUserEmail(null);
+        setBudgetStatus([]);
+        return;
+      }
+
+      const data: BudgetStatus[] = await response.json();
+      setBudgetStatus(data);
     });
 
     function getFilterQuery() {
@@ -202,6 +237,7 @@ function App() {
     setUserEmail(null);
     setExpenses([]);
     setSummary([]);
+    setBudgetStatus([]);
     resetForm();
   }
 
@@ -265,6 +301,7 @@ function App() {
       />
       <ExpenseList expenses={expenses} onEdit={startEdit} onDelete={handleDelete} />
       <SummaryChart summary={summary} />
+      <BudgetList budgets={budgetStatus} />
     </>
   );
 }

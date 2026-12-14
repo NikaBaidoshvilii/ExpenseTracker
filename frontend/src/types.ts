@@ -14,6 +14,23 @@ export interface CategoryTotal {
   total: number;
 }
 
+export interface BudgetRequest {
+  category: string;
+  amount: number;
+}
+
+export interface BudgetResponse extends BudgetRequest {
+  id: number;
+}
+
+export interface BudgetStatus {
+  category: string;
+  budget: number;
+  spent: number;
+  remaining: number;
+  percentUsed: number;
+}
+
 export interface FormValues {
   title: string;
   amount: string;
