@@ -12,10 +12,14 @@ import type {
   UserInfo,
   ValidationProblem,
   BudgetStatus,
+  BudgetFormValues,
+  BudgetRequest,
 } from "./types";
 import BudgetList from "./components/BudgetList";
+import BudgetForm from "./components/BudgetForm";
 
 const emptyForm: FormValues = { title: "", amount: "", category: "", date: "" };
+const emptyBudgetForm: BudgetFormValues = { category: "", amount: "" };
 
 const DEMO_EMAIL = "demo@expensetracker.dev";
 const DEMO_PASSWORD = "Demo123!";
@@ -30,6 +34,10 @@ function App() {
   const [filterCategory, setFilterCategory] = useState("");
   const [summary, setSummary] = useState<CategoryTotal[]>([]);
   const [budgetStatus, setBudgetStatus] = useState<BudgetStatus[]>([]);
+  const [budgetForm, setBudgetForm] = useState<BudgetFormValues>(emptyBudgetForm);
+  const [budgetErrors, setBudgetErrors] = useState<string[]>([]);
+  const [isAddingBudget, setIsAddingBudget] = useState(false);
+  const [budgetRefresh, setBudgetRefresh] = useState(0);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -121,7 +129,7 @@ function App() {
       const text = params.toString();
       return text ? `?${text}` : "";
     }
-  }, [filterMonth, filterYear, expenses, userEmail]);
+  }, [filterMonth, filterYear, expenses, userEmail, budgetRefresh]);
 
   async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -177,6 +185,41 @@ function App() {
     if (response.ok) {
       setExpenses(expenses.filter((expense) => expense.id !== id));
     }
+  }
+
+  async function handleBudgetSubmit(e: React.SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    const budget: BudgetRequest = {
+      category: budgetForm.category,
+      amount: Number(budgetForm.amount),
+    };
+
+    const response = await fetch("/budgets", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(budget),
+    });
+
+    if (response.status === 401) {
+      clearSession();
+      return;
+    }
+
+    if (response.status === 409) {
+      const message: string = await response.json();
+      setBudgetErrors([message]);
+      return;
+    }
+
+    if (!response.ok) {
+      const problem: ValidationProblem = await response.json();
+      setBudgetErrors(Object.values(problem.errors).flat());
+      return;
+    }
+
+    resetBudgetForm();
+    setBudgetRefresh(budgetRefresh + 1);
   }
 
   function startEdit(expense: ExpenseResponse) {
@@ -239,6 +282,7 @@ function App() {
     setSummary([]);
     setBudgetStatus([]);
     resetForm();
+    resetBudgetForm();
   }
 
   async function handleLogout() {
@@ -250,6 +294,12 @@ function App() {
     setForm(emptyForm);
     setErrors([]);
     setEditingId(null);
+  }
+
+  function resetBudgetForm() {
+    setBudgetForm(emptyBudgetForm);
+    setBudgetErrors([]);
+    setIsAddingBudget(false);
   }
 
   if (isCheckingAuth) {
@@ -301,7 +351,20 @@ function App() {
       />
       <ExpenseList expenses={expenses} onEdit={startEdit} onDelete={handleDelete} />
       <SummaryChart summary={summary} />
-      <BudgetList budgets={budgetStatus} />
+      {budgetStatus.length > 0 && <BudgetList budgets={budgetStatus} />}
+      {isAddingBudget ? (
+        <BudgetForm
+          values={budgetForm}
+          onChange={setBudgetForm}
+          errors={budgetErrors}
+          onSubmit={handleBudgetSubmit}
+          onCancel={resetBudgetForm}
+        />
+      ) : (
+        <button type="button" onClick={() => setIsAddingBudget(true)}>
+          {budgetStatus.length === 0 ? "Set up a budget" : "Add budget"}
+        </button>
+      )}
     </>
   );
 }

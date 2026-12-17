@@ -19,25 +19,21 @@ function BudgetList({ budgets }: BudgetListProps) {
   return (
     <>
       <h2>Budgets</h2>
-      {budgets.length === 0 ? (
-        <p>No budgets yet.</p>
-      ) : (
-        <div>
-          {budgets.map((b) => (
-            <div key={b.category} className="budget-row">
-              <span>
-                {b.category}: {b.spent.toFixed(2)} / {b.budget.toFixed(2)} ({b.percentUsed}%)
-              </span>
-              <div className="budget-track">
-                <div
-                  className={`budget-fill ${getColor(b.percentUsed)}`}
-                  style={{ width: `${Math.min(b.percentUsed, 100)}%` }}
-                ></div>
-              </div>
+      <div>
+        {budgets.map((b) => (
+          <div key={b.category} className="budget-row">
+            <span>
+              {b.category}: {b.spent.toFixed(2)} / {b.budget.toFixed(2)} ({b.percentUsed}%)
+            </span>
+            <div className="budget-track">
+              <div
+                className={`budget-fill ${getColor(b.percentUsed)}`}
+                style={{ width: `${Math.min(b.percentUsed, 100)}%` }}
+              ></div>
             </div>
-          ))}
-        </div>
-      )}
+          </div>
+        ))}
+      </div>
     </>
   );
 }

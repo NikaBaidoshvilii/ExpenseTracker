@@ -38,6 +38,11 @@ export interface FormValues {
   date: string;
 }
 
+export interface BudgetFormValues {
+  category: string;
+  amount: string;
+}
+
 export interface ValidationProblem {
   errors: Record<string, string[]>;
 }
