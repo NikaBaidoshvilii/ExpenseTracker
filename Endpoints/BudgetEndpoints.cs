@@ -50,7 +50,7 @@ static class BudgetEndpoints
                 var remaining = b.Amount - spent;
                 var percentUsed = Math.Round(spent / b.Amount * 100, 1);
 
-                return new BudgetStatus(b.Category, b.Amount, spent, remaining, percentUsed);    
+                return new BudgetStatus(b.Id, b.Category, b.Amount, spent, remaining, percentUsed);
             }).ToList();
 
             return Results.Ok(status);

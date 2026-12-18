@@ -222,6 +222,21 @@ function App() {
     setBudgetRefresh(budgetRefresh + 1);
   }
 
+  async function handleBudgetDelete(id: number) {
+    if (!confirm("Delete this budget?")) return;
+
+    const response = await fetch(`/budgets/${id}`, { method: "DELETE" });
+
+    if (response.status === 401) {
+      clearSession();
+      return;
+    }
+
+    if (response.ok) {
+      setBudgetRefresh(budgetRefresh + 1);
+    }
+  }
+
   function startEdit(expense: ExpenseResponse) {
     setForm({
       title: expense.title,
@@ -355,7 +370,7 @@ function App() {
       />
       <ExpenseList expenses={expenses} onEdit={startEdit} onDelete={handleDelete} />
       <SummaryChart summary={summary} />
-      {budgetStatus.length > 0 && <BudgetList budgets={budgetStatus} />}
+      {budgetStatus.length > 0 && <BudgetList budgets={budgetStatus} onDelete={handleBudgetDelete} />}
       {isAddingBudget ? (
         <BudgetForm
           values={budgetForm}

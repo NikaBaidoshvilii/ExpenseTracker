@@ -102,11 +102,14 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
     {
         await LoginAsync();
 
-        await _client.PostAsJsonAsync("/budgets", new
+        var response = await _client.PostAsJsonAsync("/budgets", new
         {
             amount = 100,
             category = "Food"
         });
+
+        var created = await response.Content.ReadFromJsonAsync<BudgetResponse>();
+        Assert.NotNull(created);
 
         await _client.PostAsJsonAsync("/expenses", new
         {
@@ -141,5 +144,7 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
         Assert.Equal(75m, status.Spent);
         Assert.Equal(25m, status.Remaining);
         Assert.Equal(75m, status.PercentUsed);
+
+        Assert.Equal(created.Id, status.Id);
     }
 }

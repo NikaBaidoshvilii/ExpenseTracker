@@ -3,9 +3,10 @@ import "./BudgetList.css";
 
 interface BudgetListProps {
   budgets: BudgetStatus[];
+  onDelete: (id: number) => void;
 }
 
-function BudgetList({ budgets }: BudgetListProps) {
+function BudgetList({ budgets, onDelete }: BudgetListProps) {
   function getColor(percent: number) {
     if (percent > 100) {
       return "red";
@@ -20,17 +21,20 @@ function BudgetList({ budgets }: BudgetListProps) {
     <>
       <h2>Budgets</h2>
       <div>
-        {budgets.map((b) => (
-          <div key={b.category} className="budget-row">
+        {budgets.map((budget) => (
+          <div key={budget.id} className="budget-row">
             <span>
-              {b.category}: {b.spent.toFixed(2)} / {b.budget.toFixed(2)} ({b.percentUsed}%)
+              {budget.category}: {budget.spent.toFixed(2)} / {budget.budget.toFixed(2)} ({budget.percentUsed}%)
             </span>
             <div className="budget-track">
               <div
-                className={`budget-fill ${getColor(b.percentUsed)}`}
-                style={{ width: `${Math.min(b.percentUsed, 100)}%` }}
+                className={`budget-fill ${getColor(budget.percentUsed)}`}
+                style={{ width: `${Math.min(budget.percentUsed, 100)}%` }}
               ></div>
             </div>
+            <button type="button" onClick={() => onDelete(budget.id)}>
+              Delete
+            </button>
           </div>
         ))}
       </div>

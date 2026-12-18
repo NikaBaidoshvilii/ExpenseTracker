@@ -24,6 +24,7 @@ export interface BudgetResponse extends BudgetRequest {
 }
 
 export interface BudgetStatus {
+  id: number;
   category: string;
   budget: number;
   spent: number;
