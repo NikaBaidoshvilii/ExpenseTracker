@@ -2,11 +2,30 @@
   margin: 12px 0;
 }
 
-.budget-row span {
-  display: block;
+.budget-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
   color: #555;
   font-size: 0.9rem;
-  margin-bottom: 4px;
+}
+
+.budget-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.budget-actions button {
+  padding: 4px 10px;
+  font-size: 0.85rem;
+}
+
+.budget-actions .delete-button {
+  background: #b00020;
+  border-color: #b00020;
+  color: white;
 }
 
 .budget-track {
