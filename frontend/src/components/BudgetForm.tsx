@@ -1,5 +1,6 @@
 import type React from "react";
-import type { BudgetFormValues } from "../types";
+import type { BudgetFormValues, CategoryTotal } from "../types";
+import "./BudgetForm.css";
 
 interface BudgetFormProps {
   values: BudgetFormValues;
@@ -7,9 +8,10 @@ interface BudgetFormProps {
   errors: string[];
   onSubmit: (e: React.SubmitEvent<HTMLFormElement>) => void;
   onCancel: () => void;
+  unbudgetedSpending: CategoryTotal[];
 }
 
-function BudgetForm({ values, onChange, errors, onSubmit, onCancel }: BudgetFormProps) {
+function BudgetForm({ values, onChange, errors, onSubmit, onCancel, unbudgetedSpending }: BudgetFormProps) {
   return (
     <>
       <ul className="errors">
@@ -38,6 +40,21 @@ function BudgetForm({ values, onChange, errors, onSubmit, onCancel }: BudgetForm
           Cancel
         </button>
       </form>
+      {unbudgetedSpending.length > 0 && (
+        <div className="budget-suggestions">
+          <span>Spending without a budget:</span>
+          {unbudgetedSpending.map((item) => (
+            <button
+              key={item.category}
+              type="button"
+              className="suggestion"
+              onClick={() => onChange({ ...values, category: item.category })}
+            >
+              {item.category} · {item.total.toFixed(2)}
+            </button>
+          ))}
+        </div>
+      )}
     </>
   );
 }

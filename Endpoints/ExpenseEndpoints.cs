@@ -78,7 +78,7 @@ static class ExpenseEndpoints
             }
 
             var expenses = await query.ToListAsync();
-            return Results.Ok(expenses.GroupBy(e => e.Category.ToLower()).Select(g => new CategoryTotal(g.Key, g.Sum(e => e.Amount))).ToList());
+            return Results.Ok(expenses.GroupBy(e => e.Category.ToLower()).Select(g => new CategoryTotal(g.First().Category, g.Sum(e => e.Amount))).ToList());
         });
 
         group.MapPost("", async (ExpenseRequest request, AppDbContext db, ClaimsPrincipal user) =>

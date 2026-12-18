@@ -1,0 +1,24 @@
+.budget-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.suggestion {
+  padding: 4px 12px;
+  border: 1px solid #4682b4;
+  border-radius: 999px;
+  background: #fff;
+  color: #4682b4;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.suggestion:hover {
+  background: #4682b4;
+  color: #fff;
+}

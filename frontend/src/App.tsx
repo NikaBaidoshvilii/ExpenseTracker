@@ -324,6 +324,10 @@ function App() {
     );
   }
 
+  const unbudgetedSpending = summary.filter(
+    (item) => !budgetStatus.some((b) => b.category.toLowerCase() === item.category.toLowerCase()),
+  );
+
   return (
     <>
       <h1>Expense Tracker</h1>
@@ -359,6 +363,7 @@ function App() {
           errors={budgetErrors}
           onSubmit={handleBudgetSubmit}
           onCancel={resetBudgetForm}
+          unbudgetedSpending={unbudgetedSpending}
         />
       ) : (
         <button type="button" onClick={() => setIsAddingBudget(true)}>
