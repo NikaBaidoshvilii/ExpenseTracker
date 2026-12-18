@@ -37,6 +37,7 @@ function App() {
   const [budgetForm, setBudgetForm] = useState<BudgetFormValues>(emptyBudgetForm);
   const [budgetErrors, setBudgetErrors] = useState<string[]>([]);
   const [isAddingBudget, setIsAddingBudget] = useState(false);
+  const [editingBudgetId, setEditingBudgetId] = useState<number | null>(null);
   const [budgetRefresh, setBudgetRefresh] = useState(0);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [email, setEmail] = useState("");
@@ -195,8 +196,10 @@ function App() {
       amount: Number(budgetForm.amount),
     };
 
-    const response = await fetch("/budgets", {
-      method: "POST",
+    const url = editingBudgetId === null ? "/budgets" : `/budgets/${editingBudgetId}`;
+    const method = editingBudgetId === null ? "POST" : "PUT";
+    const response = await fetch(url, {
+      method: method,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(budget),
     });
@@ -233,8 +236,19 @@ function App() {
     }
 
     if (response.ok) {
+      if (id === editingBudgetId) resetBudgetForm();
       setBudgetRefresh(budgetRefresh + 1);
     }
+  }
+
+  function startBudgetEdit(budget: BudgetStatus) {
+    setBudgetForm({
+      category: budget.category,
+      amount: budget.budget.toString(),
+    });
+
+    setEditingBudgetId(budget.id);
+    setBudgetErrors([]);
   }
 
   function startEdit(expense: ExpenseResponse) {
@@ -315,6 +329,7 @@ function App() {
     setBudgetForm(emptyBudgetForm);
     setBudgetErrors([]);
     setIsAddingBudget(false);
+    setEditingBudgetId(null);
   }
 
   if (isCheckingAuth) {
@@ -370,8 +385,10 @@ function App() {
       />
       <ExpenseList expenses={expenses} onEdit={startEdit} onDelete={handleDelete} />
       <SummaryChart summary={summary} />
-      {budgetStatus.length > 0 && <BudgetList budgets={budgetStatus} onDelete={handleBudgetDelete} />}
-      {isAddingBudget ? (
+      {budgetStatus.length > 0 && (
+        <BudgetList budgets={budgetStatus} onDelete={handleBudgetDelete} onEdit={startBudgetEdit} />
+      )}
+      {isAddingBudget || editingBudgetId !== null ? (
         <BudgetForm
           values={budgetForm}
           onChange={setBudgetForm}

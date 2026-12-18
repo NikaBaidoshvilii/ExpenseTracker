@@ -35,7 +35,7 @@ static class BudgetEndpoints
                 });
             }
 
-            var budgets = await db.Budgets.Where(b => b.UserId == userId).ToListAsync();
+            var budgets = await db.Budgets.Where(b => b.UserId == userId).OrderBy(b => b.Category).ToListAsync();
 
             var expenses = await db.Expenses
                 .Where(e => e.UserId == userId && e.Date.Month == selectedMonth && e.Date.Year == selectedYear)

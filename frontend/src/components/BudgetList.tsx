@@ -4,9 +4,10 @@ import "./BudgetList.css";
 interface BudgetListProps {
   budgets: BudgetStatus[];
   onDelete: (id: number) => void;
+  onEdit: (budget: BudgetStatus) => void;
 }
 
-function BudgetList({ budgets, onDelete }: BudgetListProps) {
+function BudgetList({ budgets, onDelete, onEdit }: BudgetListProps) {
   function getColor(percent: number) {
     if (percent > 100) {
       return "red";
@@ -32,6 +33,9 @@ function BudgetList({ budgets, onDelete }: BudgetListProps) {
                 style={{ width: `${Math.min(budget.percentUsed, 100)}%` }}
               ></div>
             </div>
+            <button type="button" onClick={() => onEdit(budget)}>
+              Edit
+            </button>
             <button type="button" onClick={() => onDelete(budget.id)}>
               Delete
             </button>
