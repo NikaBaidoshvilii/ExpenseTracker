@@ -143,3 +143,21 @@ DELETE {{ExpenseTracker_HostAddress}}/budgets/1
 ###
 
 GET {{ExpenseTracker_HostAddress}}/budgets/status?month=11&year=2026
+
+###
+
+GET {{ExpenseTracker_HostAddress}}/budgets/overall
+
+###
+
+PUT {{ExpenseTracker_HostAddress}}/budgets/overall
+Content-Type: application/json
+
+{ "amount": 1000 }
+
+###
+
+PUT {{ExpenseTracker_HostAddress}}/budgets/overall
+Content-Type: application/json
+
+{ "amount": 0 }

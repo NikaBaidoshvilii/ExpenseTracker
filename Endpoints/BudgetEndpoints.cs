@@ -56,6 +56,66 @@ static class BudgetEndpoints
             return Results.Ok(status);
         });
 
+        group.MapGet("/overall", async (int? month, int? year, AppDbContext db, ClaimsPrincipal user) =>
+        {
+            var userId = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            var selectedMonth = month ?? today.Month;
+            var selectedYear = year ?? today.Year;
+
+            if (selectedMonth < 1 || selectedMonth > 12)
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    ["month"] = ["Month must be between 1 and 12."]
+                });
+            }
+
+            var settings = await db.UserSettings.FirstOrDefaultAsync(s => s.UserId == userId);
+            var budget = settings?.MonthlyBudget;
+
+            var spent = await db.Expenses
+                .Where(e => e.UserId == userId && e.Date.Month == selectedMonth && e.Date.Year == selectedYear)
+                .SumAsync(e => e.Amount);
+
+            if (budget is null)
+            {
+                return Results.Ok(new OverallBudgetStatus(null, spent, null, null));
+            }
+
+            var remaining = budget.Value - spent;
+            var percentUsed = Math.Round(spent / budget.Value * 100, 1);
+
+            return Results.Ok(new OverallBudgetStatus(budget, spent, remaining, percentUsed));
+        });
+
+        group.MapPut("/overall", async (OverallBudgetRequest request, AppDbContext db, ClaimsPrincipal user) =>
+        {
+            var userId = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+            if (request.Amount <= 0)
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    ["Amount"] = ["Amount must be greater than 0."]
+                });
+            }
+
+            var settings = await db.UserSettings.FirstOrDefaultAsync(s => s.UserId == userId);
+            if (settings is null)
+            {
+                settings = new UserSettings { UserId = userId };
+                db.UserSettings.Add(settings);
+            }
+
+            settings.MonthlyBudget = request.Amount;
+
+            await db.SaveChangesAsync();
+
+            return Results.NoContent();
+        });
+
         group.MapPost("", async (BudgetRequest request, AppDbContext db, ClaimsPrincipal user) =>
         {
             var userId = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
