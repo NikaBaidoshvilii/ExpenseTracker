@@ -7,6 +7,7 @@ class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<I
 {
     public DbSet<Expense> Expenses => Set<Expense>();
     public DbSet<Budget> Budgets => Set<Budget>();
+    public DbSet<UserSettings> UserSettings => Set<UserSettings>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -16,5 +17,13 @@ class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<I
         builder.Entity<Budget>()
             .HasIndex(b => new { b.UserId, b.Category })
             .IsUnique();
+
+        builder.Entity<UserSettings>()
+            .HasKey(s => s.UserId);
+
+        builder.Entity<UserSettings>()
+            .HasOne(s => s.User)
+            .WithOne()
+            .HasForeignKey<UserSettings>(s => s.UserId);
     }
 }
