@@ -386,7 +386,13 @@ function App() {
       <ExpenseList expenses={expenses} onEdit={startEdit} onDelete={handleDelete} />
       <SummaryChart summary={summary} />
       {budgetStatus.length > 0 && (
-        <BudgetList budgets={budgetStatus} onDelete={handleBudgetDelete} onEdit={startBudgetEdit} />
+        <BudgetList
+          budgets={budgetStatus}
+          month={filterMonth}
+          year={filterYear}
+          onDelete={handleBudgetDelete}
+          onEdit={startBudgetEdit}
+        />
       )}
       {isAddingBudget || editingBudgetId !== null ? (
         <BudgetForm

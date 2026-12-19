@@ -3,11 +3,13 @@ import "./BudgetList.css";
 
 interface BudgetListProps {
   budgets: BudgetStatus[];
+  month: string;
+  year: string;
   onDelete: (id: number) => void;
   onEdit: (budget: BudgetStatus) => void;
 }
 
-function BudgetList({ budgets, onDelete, onEdit }: BudgetListProps) {
+function BudgetList({ budgets, month, year, onDelete, onEdit }: BudgetListProps) {
   function getColor(percent: number) {
     if (percent > 100) {
       return "red";
@@ -20,10 +22,17 @@ function BudgetList({ budgets, onDelete, onEdit }: BudgetListProps) {
 
   const totalSpent = budgets.reduce((sum, budget) => sum + budget.spent, 0);
   const totalBudget = budgets.reduce((sum, budget) => sum + budget.budget, 0);
+  const today = new Date();
+  const selectedMonth = month === "" ? today.getMonth() + 1 : Number(month);
+  const selectedYear = year === "" ? today.getFullYear() : Number(year);
+  const monthLabel = new Date(selectedYear, selectedMonth - 1).toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+  });
 
   return (
     <>
-      <h2>Budgets</h2>
+      <h2>Budgets: {monthLabel}</h2>
       <p className="budget-total">
         Total: {totalSpent.toFixed(2)} / {totalBudget.toFixed(2)}
       </p>
