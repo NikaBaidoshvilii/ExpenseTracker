@@ -8,6 +8,8 @@ interface ExpenseListProps {
 }
 
 function ExpenseList({ expenses, onEdit, onDelete }: ExpenseListProps) {
+  const total = expenses.reduce((sum, expense) => sum + expense.amount, 0);
+
   return (
     <div className="table-wrap">
       <table>
@@ -34,6 +36,13 @@ function ExpenseList({ expenses, onEdit, onDelete }: ExpenseListProps) {
             </tr>
           ))}
         </tbody>
+        <tfoot>
+          <tr>
+            <td>Total</td>
+            <td>{total.toFixed(2)}</td>
+            <td colSpan={3}></td>
+          </tr>
+        </tfoot>
       </table>
     </div>
   );

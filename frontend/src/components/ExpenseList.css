@@ -37,6 +37,10 @@ tbody tr:hover {
   background: #f0f4f8;
 }
 
+tfoot td {
+  font-weight: 600;
+}
+
 td button + button {
   background: #b00020;
   color: white;
