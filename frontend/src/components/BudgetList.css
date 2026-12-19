@@ -1,3 +1,8 @@
+.budget-total {
+  margin: 0 0 12px;
+  font-weight: 600;
+}
+
 .budget-row {
   margin: 12px 0;
 }

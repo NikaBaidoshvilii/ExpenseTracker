@@ -18,9 +18,15 @@ function BudgetList({ budgets, onDelete, onEdit }: BudgetListProps) {
     }
   }
 
+  const totalSpent = budgets.reduce((sum, budget) => sum + budget.spent, 0);
+  const totalBudget = budgets.reduce((sum, budget) => sum + budget.budget, 0);
+
   return (
     <>
       <h2>Budgets</h2>
+      <p className="budget-total">
+        Total: {totalSpent.toFixed(2)} / {totalBudget.toFixed(2)}
+      </p>
       <div>
         {budgets.map((budget) => (
           <div key={budget.id} className="budget-row">
