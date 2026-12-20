@@ -1,15 +1,16 @@
-import type { BudgetStatus } from "../types";
+import type { BudgetStatus, OverallBudgetStatus } from "../types";
 import "./BudgetList.css";
 
 interface BudgetListProps {
   budgets: BudgetStatus[];
+  overall: OverallBudgetStatus | null;
   month: string;
   year: string;
   onDelete: (id: number) => void;
   onEdit: (budget: BudgetStatus) => void;
 }
 
-function BudgetList({ budgets, month, year, onDelete, onEdit }: BudgetListProps) {
+function BudgetList({ budgets, overall, month, year, onDelete, onEdit }: BudgetListProps) {
   function getColor(percent: number) {
     if (percent > 100) {
       return "red";
@@ -20,8 +21,11 @@ function BudgetList({ budgets, month, year, onDelete, onEdit }: BudgetListProps)
     }
   }
 
-  const totalSpent = budgets.reduce((sum, budget) => sum + budget.spent, 0);
-  const totalBudget = budgets.reduce((sum, budget) => sum + budget.budget, 0);
+  const categorySum = budgets.reduce((sum, budget) => sum + budget.budget, 0);
+  const totalBudget = overall?.budget ?? categorySum;
+  const totalSpent = overall?.spent ?? 0;
+  const totalLeft = totalBudget - totalSpent;
+  const totalPercent = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 1000) / 10 : 0;
   const today = new Date();
   const selectedMonth = month === "" ? today.getMonth() + 1 : Number(month);
   const selectedYear = year === "" ? today.getFullYear() : Number(year);
@@ -33,9 +37,17 @@ function BudgetList({ budgets, month, year, onDelete, onEdit }: BudgetListProps)
   return (
     <>
       <h2>Budgets: {monthLabel}</h2>
-      <p className="budget-total">
-        Total: {totalSpent.toFixed(2)} / {totalBudget.toFixed(2)}
-      </p>
+      <div className="budget-row">
+        <p className="budget-total">
+          Total: {totalSpent.toFixed(2)} / {totalBudget.toFixed(2)} ({totalPercent}%), {totalLeft.toFixed(2)} left
+        </p>
+        <div className="budget-track">
+          <div
+            className={`budget-fill ${getColor(totalPercent)}`}
+            style={{ width: `${Math.min(totalPercent, 100)}%` }}
+          ></div>
+        </div>
+      </div>
       <div>
         {budgets.map((budget) => (
           <div key={budget.id} className="budget-row">

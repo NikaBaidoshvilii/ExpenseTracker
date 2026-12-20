@@ -32,6 +32,13 @@ export interface BudgetStatus {
   percentUsed: number;
 }
 
+export interface OverallBudgetStatus {
+  budget: number | null;
+  spent: number;
+  remaining: number | null;
+  percentUsed: number | null;
+}
+
 export interface FormValues {
   title: string;
   amount: string;

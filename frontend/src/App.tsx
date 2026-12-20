@@ -12,6 +12,7 @@ import type {
   UserInfo,
   ValidationProblem,
   BudgetStatus,
+  OverallBudgetStatus,
   BudgetFormValues,
   BudgetRequest,
 } from "./types";
@@ -35,6 +36,7 @@ function App() {
   const [summary, setSummary] = useState<CategoryTotal[]>([]);
   const [budgetStatus, setBudgetStatus] = useState<BudgetStatus[]>([]);
   const [budgetForm, setBudgetForm] = useState<BudgetFormValues>(emptyBudgetForm);
+  const [overallBudget, setOverallBudget] = useState<OverallBudgetStatus | null>(null);
   const [budgetErrors, setBudgetErrors] = useState<string[]>([]);
   const [isAddingBudget, setIsAddingBudget] = useState(false);
   const [editingBudgetId, setEditingBudgetId] = useState<number | null>(null);
@@ -119,6 +121,13 @@ function App() {
 
       const data: BudgetStatus[] = await response.json();
       setBudgetStatus(data);
+    });
+
+    fetch(`/budgets/overall${getFilterQuery()}`).then(async (response) => {
+      if (!response.ok) return;
+
+      const data: OverallBudgetStatus = await response.json();
+      setOverallBudget(data);
     });
 
     function getFilterQuery() {
@@ -310,6 +319,7 @@ function App() {
     setExpenses([]);
     setSummary([]);
     setBudgetStatus([]);
+    setOverallBudget(null);
     resetForm();
     resetBudgetForm();
   }
@@ -385,9 +395,10 @@ function App() {
       />
       <ExpenseList expenses={expenses} onEdit={startEdit} onDelete={handleDelete} />
       <SummaryChart summary={summary} />
-      {budgetStatus.length > 0 && (
+      {(budgetStatus.length > 0 || (overallBudget !== null && overallBudget.budget !== null)) && (
         <BudgetList
           budgets={budgetStatus}
+          overall={overallBudget}
           month={filterMonth}
           year={filterYear}
           onDelete={handleBudgetDelete}
