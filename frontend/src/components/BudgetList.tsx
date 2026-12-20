@@ -8,9 +8,11 @@ interface BudgetListProps {
   year: string;
   onDelete: (id: number) => void;
   onEdit: (budget: BudgetStatus) => void;
+  onEditTotal: () => void;
+  onDeleteTotal: () => void;
 }
 
-function BudgetList({ budgets, overall, month, year, onDelete, onEdit }: BudgetListProps) {
+function BudgetList({ budgets, overall, month, year, onDelete, onEdit, onEditTotal, onDeleteTotal }: BudgetListProps) {
   function getColor(percent: number) {
     if (percent > 100) {
       return "red";
@@ -38,9 +40,21 @@ function BudgetList({ budgets, overall, month, year, onDelete, onEdit }: BudgetL
     <>
       <h2>Budgets: {monthLabel}</h2>
       <div className="budget-row">
-        <p className="budget-total">
-          Total: {totalSpent.toFixed(2)} / {totalBudget.toFixed(2)} ({totalPercent}%), {totalLeft.toFixed(2)} left
-        </p>
+        <div className="budget-header">
+          <p className="budget-total">
+            Total: {totalSpent.toFixed(2)} / {totalBudget.toFixed(2)} ({totalPercent}%), {totalLeft.toFixed(2)} left
+          </p>
+          {overall !== null && overall.budget !== null && (
+            <div className="budget-actions">
+              <button type="button" onClick={onEditTotal}>
+                Edit
+              </button>
+              <button type="button" className="delete-button" onClick={onDeleteTotal}>
+                Delete
+              </button>
+            </div>
+          )}
+        </div>
         <div className="budget-track">
           <div
             className={`budget-fill ${getColor(totalPercent)}`}

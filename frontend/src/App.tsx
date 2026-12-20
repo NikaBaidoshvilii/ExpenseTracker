@@ -278,6 +278,30 @@ function App() {
     setBudgetRefresh(budgetRefresh + 1);
   }
 
+  async function handleTotalBudgetDelete() {
+    if (!confirm("Delete the total budget?")) return;
+
+    const response = await fetch("/budgets/overall", { method: "DELETE" });
+
+    if (response.status === 401) {
+      clearSession();
+      return;
+    }
+
+    if (response.ok) {
+      resetTotalBudgetForm();
+      setBudgetRefresh(budgetRefresh + 1);
+    }
+  }
+
+  function startTotalBudgetEdit() {
+    if (overallBudget === null || overallBudget.budget === null) return;
+
+    setTotalBudgetAmount(overallBudget.budget.toString());
+    setTotalBudgetErrors([]);
+    setIsEditingTotal(true);
+  }
+
   function startBudgetEdit(budget: BudgetStatus) {
     setBudgetForm({
       category: budget.category,
@@ -438,6 +462,8 @@ function App() {
           year={filterYear}
           onDelete={handleBudgetDelete}
           onEdit={startBudgetEdit}
+          onEditTotal={startTotalBudgetEdit}
+          onDeleteTotal={handleTotalBudgetDelete}
         />
       )}
       {isAddingBudget || editingBudgetId !== null ? (
@@ -450,7 +476,7 @@ function App() {
           unbudgetedSpending={unbudgetedSpending}
         />
       ) : (
-        <button type="button" onClick={() => setIsAddingBudget(true)}>
+        <button type="button" className="add-budget-button" onClick={() => setIsAddingBudget(true)}>
           {budgetStatus.length === 0 ? "Set up a budget" : "Add budget"}
         </button>
       )}
