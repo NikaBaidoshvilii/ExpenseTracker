@@ -18,6 +18,7 @@ import type {
 } from "./types";
 import BudgetList from "./components/BudgetList";
 import BudgetForm from "./components/BudgetForm";
+import TotalBudgetForm from "./components/TotalBudgetForm";
 
 const emptyForm: FormValues = { title: "", amount: "", category: "", date: "" };
 const emptyBudgetForm: BudgetFormValues = { category: "", amount: "" };
@@ -41,6 +42,9 @@ function App() {
   const [isAddingBudget, setIsAddingBudget] = useState(false);
   const [editingBudgetId, setEditingBudgetId] = useState<number | null>(null);
   const [budgetRefresh, setBudgetRefresh] = useState(0);
+  const [totalBudgetAmount, setTotalBudgetAmount] = useState("");
+  const [totalBudgetErrors, setTotalBudgetErrors] = useState<string[]>([]);
+  const [isEditingTotal, setIsEditingTotal] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -250,6 +254,30 @@ function App() {
     }
   }
 
+  async function handleTotalBudgetSubmit(e: React.SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    const response = await fetch("/budgets/overall", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ amount: Number(totalBudgetAmount) }),
+    });
+
+    if (response.status === 401) {
+      clearSession();
+      return;
+    }
+
+    if (!response.ok) {
+      const problem: ValidationProblem = await response.json();
+      setTotalBudgetErrors(Object.values(problem.errors).flat());
+      return;
+    }
+
+    resetTotalBudgetForm();
+    setBudgetRefresh(budgetRefresh + 1);
+  }
+
   function startBudgetEdit(budget: BudgetStatus) {
     setBudgetForm({
       category: budget.category,
@@ -322,6 +350,7 @@ function App() {
     setOverallBudget(null);
     resetForm();
     resetBudgetForm();
+    resetTotalBudgetForm();
   }
 
   async function handleLogout() {
@@ -340,6 +369,12 @@ function App() {
     setBudgetErrors([]);
     setIsAddingBudget(false);
     setEditingBudgetId(null);
+  }
+
+  function resetTotalBudgetForm() {
+    setTotalBudgetAmount("");
+    setTotalBudgetErrors([]);
+    setIsEditingTotal(false);
   }
 
   if (isCheckingAuth) {
@@ -418,6 +453,21 @@ function App() {
         <button type="button" onClick={() => setIsAddingBudget(true)}>
           {budgetStatus.length === 0 ? "Set up a budget" : "Add budget"}
         </button>
+      )}
+      {isEditingTotal ? (
+        <TotalBudgetForm
+          amount={totalBudgetAmount}
+          onChange={setTotalBudgetAmount}
+          errors={totalBudgetErrors}
+          onSubmit={handleTotalBudgetSubmit}
+          onCancel={resetTotalBudgetForm}
+        />
+      ) : (
+        overallBudget?.budget === null && (
+          <button type="button" onClick={() => setIsEditingTotal(true)}>
+            Set total budget
+          </button>
+        )
       )}
     </>
   );
