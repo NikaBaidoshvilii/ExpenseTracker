@@ -116,6 +116,20 @@ static class BudgetEndpoints
             return Results.NoContent();
         });
 
+        group.MapDelete("/overall", async (AppDbContext db, ClaimsPrincipal user) =>
+        {
+            var userId = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+            var settings = await db.UserSettings.FirstOrDefaultAsync(s => s.UserId == userId);
+            if (settings is not null)
+            {
+                settings.MonthlyBudget = null;
+                await db.SaveChangesAsync();
+            }
+
+            return Results.NoContent();
+        });
+
         group.MapPost("", async (BudgetRequest request, AppDbContext db, ClaimsPrincipal user) =>
         {
             var userId = user.FindFirstValue(ClaimTypes.NameIdentifier)!;

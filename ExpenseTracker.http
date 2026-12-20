@@ -161,3 +161,7 @@ PUT {{ExpenseTracker_HostAddress}}/budgets/overall
 Content-Type: application/json
 
 { "amount": 0 }
+
+###
+
+DELETE {{ExpenseTracker_HostAddress}}/budgets/overall
