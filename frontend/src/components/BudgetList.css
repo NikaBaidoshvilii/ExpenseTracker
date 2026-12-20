@@ -1,12 +1,28 @@
 .budget-total {
   margin: 0;
   color: #222;
-  font-size: 1rem;
+  font-size: 1.1rem;
   font-weight: 600;
 }
 
 .budget-row {
   margin: 12px 0;
+}
+
+.total-row {
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid #e0e2e6;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.total-row .budget-header {
+  margin-bottom: 8px;
+}
+
+.total-row .budget-track {
+  height: 22px;
 }
 
 .budget-header {

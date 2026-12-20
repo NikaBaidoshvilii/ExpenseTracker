@@ -39,7 +39,7 @@ function BudgetList({ budgets, total, month, year, onDelete, onEdit, onEditTotal
   return (
     <>
       <h2>Budgets: {monthLabel}</h2>
-      <div className="budget-row">
+      <div className="budget-row total-row">
         <div className="budget-header">
           <p className="budget-total">
             Total: {totalSpent.toFixed(2)} / {totalBudget.toFixed(2)} ({totalPercent}%), {totalLeft.toFixed(2)} left
