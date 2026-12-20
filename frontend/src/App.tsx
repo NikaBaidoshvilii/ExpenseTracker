@@ -12,7 +12,7 @@ import type {
   UserInfo,
   ValidationProblem,
   BudgetStatus,
-  OverallBudgetStatus,
+  TotalBudgetStatus,
   BudgetFormValues,
   BudgetRequest,
 } from "./types";
@@ -37,7 +37,7 @@ function App() {
   const [summary, setSummary] = useState<CategoryTotal[]>([]);
   const [budgetStatus, setBudgetStatus] = useState<BudgetStatus[]>([]);
   const [budgetForm, setBudgetForm] = useState<BudgetFormValues>(emptyBudgetForm);
-  const [overallBudget, setOverallBudget] = useState<OverallBudgetStatus | null>(null);
+  const [totalBudget, setTotalBudget] = useState<TotalBudgetStatus | null>(null);
   const [budgetErrors, setBudgetErrors] = useState<string[]>([]);
   const [isAddingBudget, setIsAddingBudget] = useState(false);
   const [editingBudgetId, setEditingBudgetId] = useState<number | null>(null);
@@ -127,11 +127,11 @@ function App() {
       setBudgetStatus(data);
     });
 
-    fetch(`/budgets/overall${getFilterQuery()}`).then(async (response) => {
+    fetch(`/budgets/total${getFilterQuery()}`).then(async (response) => {
       if (!response.ok) return;
 
-      const data: OverallBudgetStatus = await response.json();
-      setOverallBudget(data);
+      const data: TotalBudgetStatus = await response.json();
+      setTotalBudget(data);
     });
 
     function getFilterQuery() {
@@ -257,7 +257,7 @@ function App() {
   async function handleTotalBudgetSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    const response = await fetch("/budgets/overall", {
+    const response = await fetch("/budgets/total", {
       method: "PUT",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ amount: Number(totalBudgetAmount) }),
@@ -281,7 +281,7 @@ function App() {
   async function handleTotalBudgetDelete() {
     if (!confirm("Delete the total budget?")) return;
 
-    const response = await fetch("/budgets/overall", { method: "DELETE" });
+    const response = await fetch("/budgets/total", { method: "DELETE" });
 
     if (response.status === 401) {
       clearSession();
@@ -295,9 +295,9 @@ function App() {
   }
 
   function startTotalBudgetEdit() {
-    if (overallBudget === null || overallBudget.budget === null) return;
+    if (totalBudget === null || totalBudget.budget === null) return;
 
-    setTotalBudgetAmount(overallBudget.budget.toString());
+    setTotalBudgetAmount(totalBudget.budget.toString());
     setTotalBudgetErrors([]);
     setIsEditingTotal(true);
   }
@@ -371,7 +371,7 @@ function App() {
     setExpenses([]);
     setSummary([]);
     setBudgetStatus([]);
-    setOverallBudget(null);
+    setTotalBudget(null);
     resetForm();
     resetBudgetForm();
     resetTotalBudgetForm();
@@ -454,10 +454,10 @@ function App() {
       />
       <ExpenseList expenses={expenses} onEdit={startEdit} onDelete={handleDelete} />
       <SummaryChart summary={summary} />
-      {(budgetStatus.length > 0 || (overallBudget !== null && overallBudget.budget !== null)) && (
+      {(budgetStatus.length > 0 || (totalBudget !== null && totalBudget.budget !== null)) && (
         <BudgetList
           budgets={budgetStatus}
-          overall={overallBudget}
+          total={totalBudget}
           month={filterMonth}
           year={filterYear}
           onDelete={handleBudgetDelete}
@@ -489,7 +489,7 @@ function App() {
           onCancel={resetTotalBudgetForm}
         />
       ) : (
-        overallBudget?.budget === null && (
+        totalBudget?.budget === null && (
           <button type="button" onClick={() => setIsEditingTotal(true)}>
             Set total budget
           </button>

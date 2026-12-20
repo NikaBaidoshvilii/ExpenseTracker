@@ -56,7 +56,7 @@ static class BudgetEndpoints
             return Results.Ok(status);
         });
 
-        group.MapGet("/overall", async (int? month, int? year, AppDbContext db, ClaimsPrincipal user) =>
+        group.MapGet("/total", async (int? month, int? year, AppDbContext db, ClaimsPrincipal user) =>
         {
             var userId = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -81,16 +81,16 @@ static class BudgetEndpoints
 
             if (budget is null)
             {
-                return Results.Ok(new OverallBudgetStatus(null, spent, null, null));
+                return Results.Ok(new TotalBudgetStatus(null, spent, null, null));
             }
 
             var remaining = budget.Value - spent;
             var percentUsed = Math.Round(spent / budget.Value * 100, 1);
 
-            return Results.Ok(new OverallBudgetStatus(budget, spent, remaining, percentUsed));
+            return Results.Ok(new TotalBudgetStatus(budget, spent, remaining, percentUsed));
         });
 
-        group.MapPut("/overall", async (OverallBudgetRequest request, AppDbContext db, ClaimsPrincipal user) =>
+        group.MapPut("/total", async (TotalBudgetRequest request, AppDbContext db, ClaimsPrincipal user) =>
         {
             var userId = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -116,7 +116,7 @@ static class BudgetEndpoints
             return Results.NoContent();
         });
 
-        group.MapDelete("/overall", async (AppDbContext db, ClaimsPrincipal user) =>
+        group.MapDelete("/total", async (AppDbContext db, ClaimsPrincipal user) =>
         {
             var userId = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
 

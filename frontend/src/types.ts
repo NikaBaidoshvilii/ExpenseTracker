@@ -32,7 +32,7 @@ export interface BudgetStatus {
   percentUsed: number;
 }
 
-export interface OverallBudgetStatus {
+export interface TotalBudgetStatus {
   budget: number | null;
   spent: number;
   remaining: number | null;

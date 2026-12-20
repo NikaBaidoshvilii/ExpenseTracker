@@ -1,9 +1,9 @@
-import type { BudgetStatus, OverallBudgetStatus } from "../types";
+import type { BudgetStatus, TotalBudgetStatus } from "../types";
 import "./BudgetList.css";
 
 interface BudgetListProps {
   budgets: BudgetStatus[];
-  overall: OverallBudgetStatus | null;
+  total: TotalBudgetStatus | null;
   month: string;
   year: string;
   onDelete: (id: number) => void;
@@ -12,7 +12,7 @@ interface BudgetListProps {
   onDeleteTotal: () => void;
 }
 
-function BudgetList({ budgets, overall, month, year, onDelete, onEdit, onEditTotal, onDeleteTotal }: BudgetListProps) {
+function BudgetList({ budgets, total, month, year, onDelete, onEdit, onEditTotal, onDeleteTotal }: BudgetListProps) {
   function getColor(percent: number) {
     if (percent > 100) {
       return "red";
@@ -24,8 +24,8 @@ function BudgetList({ budgets, overall, month, year, onDelete, onEdit, onEditTot
   }
 
   const categorySum = budgets.reduce((sum, budget) => sum + budget.budget, 0);
-  const totalBudget = overall?.budget ?? categorySum;
-  const totalSpent = overall?.spent ?? 0;
+  const totalBudget = total?.budget ?? categorySum;
+  const totalSpent = total?.spent ?? 0;
   const totalLeft = totalBudget - totalSpent;
   const totalPercent = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 1000) / 10 : 0;
   const today = new Date();
@@ -44,7 +44,7 @@ function BudgetList({ budgets, overall, month, year, onDelete, onEdit, onEditTot
           <p className="budget-total">
             Total: {totalSpent.toFixed(2)} / {totalBudget.toFixed(2)} ({totalPercent}%), {totalLeft.toFixed(2)} left
           </p>
-          {overall !== null && overall.budget !== null && (
+          {total !== null && total.budget !== null && (
             <div className="budget-actions">
               <button type="button" onClick={onEditTotal}>
                 Edit

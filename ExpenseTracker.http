@@ -146,22 +146,22 @@ GET {{ExpenseTracker_HostAddress}}/budgets/status?month=11&year=2026
 
 ###
 
-GET {{ExpenseTracker_HostAddress}}/budgets/overall
+GET {{ExpenseTracker_HostAddress}}/budgets/total
 
 ###
 
-PUT {{ExpenseTracker_HostAddress}}/budgets/overall
+PUT {{ExpenseTracker_HostAddress}}/budgets/total
 Content-Type: application/json
 
 { "amount": 1000 }
 
 ###
 
-PUT {{ExpenseTracker_HostAddress}}/budgets/overall
+PUT {{ExpenseTracker_HostAddress}}/budgets/total
 Content-Type: application/json
 
 { "amount": 0 }
 
 ###
 
-DELETE {{ExpenseTracker_HostAddress}}/budgets/overall
+DELETE {{ExpenseTracker_HostAddress}}/budgets/total
