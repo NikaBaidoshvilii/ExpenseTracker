@@ -73,3 +73,12 @@
 .budget-fill.red {
   background: #d13b3b;
 }
+
+.budget-warning {
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #fff4e0;
+  color: #8a5a00;
+  font-size: 0.9rem;
+}

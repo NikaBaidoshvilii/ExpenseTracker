@@ -28,6 +28,7 @@ function BudgetList({ budgets, total, month, year, onDelete, onEdit, onEditTotal
   const totalSpent = total?.spent ?? 0;
   const totalLeft = totalBudget - totalSpent;
   const totalPercent = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 1000) / 10 : 0;
+  const isOverTotal = total !== null && total.budget !== null && categorySum > total.budget;
   const today = new Date();
   const selectedMonth = month === "" ? today.getMonth() + 1 : Number(month);
   const selectedYear = year === "" ? today.getFullYear() : Number(year);
@@ -42,7 +43,8 @@ function BudgetList({ budgets, total, month, year, onDelete, onEdit, onEditTotal
       <div className="budget-row total-row">
         <div className="budget-header">
           <p className="budget-total">
-            Total: {totalSpent.toFixed(2)} / {totalBudget.toFixed(2)} ({totalPercent}%), {totalLeft.toFixed(2)} left
+            Total: {totalSpent.toFixed(2)} / {totalBudget.toFixed(2)} ({totalPercent}%),{" "}
+            {totalLeft < 0 ? `${(-totalLeft).toFixed(2)} over` : `${totalLeft.toFixed(2)} left`}
           </p>
           {total !== null && total.budget !== null && (
             <div className="budget-actions">
@@ -61,6 +63,12 @@ function BudgetList({ budgets, total, month, year, onDelete, onEdit, onEditTotal
             style={{ width: `${Math.min(totalPercent, 100)}%` }}
           ></div>
         </div>
+        {isOverTotal && (
+          <p className="budget-warning">
+            Your category budgets ({categorySum.toFixed(2)} in total) are more than your total budget of{" "}
+            {totalBudget.toFixed(2)}.
+          </p>
+        )}
       </div>
       <div>
         {budgets.map((budget) => (
