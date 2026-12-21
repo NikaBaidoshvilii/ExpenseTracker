@@ -49,7 +49,7 @@ public class ExpenseTests(TestFactory factory) : IClassFixture<TestFactory>
             category = "Food",
             date = "2026-11-01"
         });
-    
+
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
 
@@ -65,7 +65,7 @@ public class ExpenseTests(TestFactory factory) : IClassFixture<TestFactory>
             category = "Food",
             date = "2026-11-01"
         });
-    
+
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
@@ -81,12 +81,12 @@ public class ExpenseTests(TestFactory factory) : IClassFixture<TestFactory>
             category = "Food",
             date = "2026-11-01"
         });
-    
+
         var created = await createdResponse.Content.ReadFromJsonAsync<ExpenseResponse>();
         Assert.NotNull(created);
 
         var getResponse = await _client.GetAsync($"/expenses/{created.Id}");
-        Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode); 
+        Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
 
         var fetched = await getResponse.Content.ReadFromJsonAsync<ExpenseResponse>();
         Assert.NotNull(fetched);
@@ -147,11 +147,30 @@ public class ExpenseTests(TestFactory factory) : IClassFixture<TestFactory>
 
         var created = await createdResponse.Content.ReadFromJsonAsync<ExpenseResponse>();
         Assert.NotNull(created);
-        
+
         await LoginAsync();
 
         var getResponse = await _client.GetAsync($"/expenses/{created.Id}");
-        Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode); 
+        Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetExpenses_ReturnsNewestFirst()
+    {
+        await LoginAsync();
+
+        await _client.PostAsJsonAsync("/expenses", new { title = "Rent", amount = 400, category = "Housing", date = "2026-11-01" });
+        await _client.PostAsJsonAsync("/expenses", new { title = "Lunch", amount = 12, category = "Food", date = "2026-11-20" });
+        await _client.PostAsJsonAsync("/expenses", new { title = "Taxi", amount = 8, category = "Transport", date = "2026-11-20" });
+
+        var response = await _client.GetAsync("/expenses");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var expenses = await response.Content.ReadFromJsonAsync<List<ExpenseResponse>>();
+        Assert.NotNull(expenses);
+
+        var titles = expenses.Select(e => e.Title).ToArray();
+        Assert.Equal(new[] { "Taxi", "Lunch", "Rent" }, titles);
     }
 
     [Fact]
