@@ -25,13 +25,7 @@ public class ExpenseTests(TestFactory factory) : IClassFixture<TestFactory>
     {
         await _client.LoginAsync();
 
-        var response = await _client.PostAsJsonAsync("/expenses", new
-        {
-            title = "Groceries",
-            amount = 50,
-            category = "Food",
-            date = "2026-11-01"
-        });
+        var response = await _client.PostAsJsonAsync("/expenses", new { title = "Groceries", amount = 50, category = "Food", date = "2026-11-01" });
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
@@ -41,13 +35,7 @@ public class ExpenseTests(TestFactory factory) : IClassFixture<TestFactory>
     {
         await _client.LoginAsync();
 
-        var response = await _client.PostAsJsonAsync("/expenses", new
-        {
-            title = "",
-            amount = 50,
-            category = "Food",
-            date = "2026-11-01"
-        });
+        var response = await _client.PostAsJsonAsync("/expenses", new { title = "", amount = 50, category = "Food", date = "2026-11-01" });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -57,13 +45,7 @@ public class ExpenseTests(TestFactory factory) : IClassFixture<TestFactory>
     {
         await _client.LoginAsync();
 
-        var createdResponse = await _client.PostAsJsonAsync("/expenses", new
-        {
-            title = "Groceries",
-            amount = 50,
-            category = "Food",
-            date = "2026-11-01"
-        });
+        var createdResponse = await _client.PostAsJsonAsync("/expenses", new { title = "Groceries", amount = 50, category = "Food", date = "2026-11-01" });
 
         var created = await createdResponse.Content.ReadFromJsonAsync<ExpenseResponse>();
         Assert.NotNull(created);
@@ -90,13 +72,7 @@ public class ExpenseTests(TestFactory factory) : IClassFixture<TestFactory>
     {
         await _client.LoginAsync();
 
-        var createdResponse = await _client.PostAsJsonAsync("/expenses", new
-        {
-            title = "Groceries",
-            amount = 50,
-            category = "Food",
-            date = "2026-11-01"
-        });
+        var createdResponse = await _client.PostAsJsonAsync("/expenses", new { title = "Groceries", amount = 50, category = "Food", date = "2026-11-01" });
 
         var created = await createdResponse.Content.ReadFromJsonAsync<ExpenseResponse>();
         Assert.NotNull(created);
@@ -120,13 +96,7 @@ public class ExpenseTests(TestFactory factory) : IClassFixture<TestFactory>
     {
         await _client.LoginAsync();
 
-        var createdResponse = await _client.PostAsJsonAsync("/expenses", new
-        {
-            title = "Groceries",
-            amount = 50,
-            category = "Food",
-            date = "2026-11-01"
-        });
+        var createdResponse = await _client.PostAsJsonAsync("/expenses", new { title = "Groceries", amount = 50, category = "Food", date = "2026-11-01" });
 
         var created = await createdResponse.Content.ReadFromJsonAsync<ExpenseResponse>();
         Assert.NotNull(created);
@@ -188,19 +158,75 @@ public class ExpenseTests(TestFactory factory) : IClassFixture<TestFactory>
     }
 
     [Fact]
+    public async Task GetExpenses_MonthAndYearFilter_ReturnsOnlyThatMonth()
+    {
+        await _client.LoginAsync();
+
+        await _client.PostAsJsonAsync("/expenses", new { title = "Lunch", amount = 12, category = "Food", date = "2026-11-20" });
+        await _client.PostAsJsonAsync("/expenses", new { title = "Other month", amount = 30, category = "Food", date = "2026-10-20" });
+        await _client.PostAsJsonAsync("/expenses", new { title = "Other year", amount = 50, category = "Food", date = "2025-11-20" });
+
+        var expenses = await _client.GetFromJsonAsync<List<ExpenseResponse>>("/expenses?month=11&year=2026");
+        Assert.NotNull(expenses);
+
+        var expense = Assert.Single(expenses);
+        Assert.Equal("Lunch", expense.Title);
+    }
+
+    [Fact]
+    public async Task GetExpenses_CategoryFilter_IgnoresCase()
+    {
+        await _client.LoginAsync();
+
+        await _client.PostAsJsonAsync("/expenses", new { title = "Dinner", amount = 12, category = "Food", date = "2026-11-20" });
+        await _client.PostAsJsonAsync("/expenses", new { title = "Bus", amount = 30, category = "Transport", date = "2026-10-20" });
+
+        var expenses = await _client.GetFromJsonAsync<List<ExpenseResponse>>("/expenses?category=food");
+        Assert.NotNull(expenses);
+
+        var expense = Assert.Single(expenses);
+        Assert.Equal("Dinner", expense.Title);
+    }
+
+    [Fact]
+    public async Task GetSummary_GroupsByCategoryForThatMonth()
+    {
+        await _client.LoginAsync();
+
+        await _client.PostAsJsonAsync("/expenses", new { title = "Groceries", amount = 30, category = "Food", date = "2026-11-05" });
+        await _client.PostAsJsonAsync("/expenses", new { title = "Lunch", amount = 20, category = "food", date = "2026-11-20" });
+        await _client.PostAsJsonAsync("/expenses", new { title = "Taxi", amount = 8, category = "Transport", date = "2026-11-20" });
+        await _client.PostAsJsonAsync("/expenses", new { title = "Other month", amount = 100, category = "Food", date = "2026-10-05" });
+
+        var summary = await _client.GetFromJsonAsync<List<CategoryTotal>>("/expenses/summary?month=11&year=2026");
+        Assert.NotNull(summary);
+        Assert.Equal(2, summary.Count);
+
+        var food = Assert.Single(summary, c => c.Category.ToLower() == "food");
+        Assert.Equal(50m, food.Total);
+
+        var transport = Assert.Single(summary, c => c.Category == "Transport");
+        Assert.Equal(8m, transport.Total);
+    }
+
+    [Theory]
+    [InlineData("/expenses?month=13")]
+    [InlineData("/expenses/summary?month=13")]
+    public async Task GetExpensesAndSummary_InvalidMonth_ReturnsBadRequest(string url)
+    {
+        await _client.LoginAsync();
+
+        var response = await _client.GetAsync(url);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
     public async Task ChangePassword_DemoUser_ReturnsForbidden()
     {
-        await _client.PostAsJsonAsync("/auth/login?useCookies=true", new
-        {
-            email = DemoSeeder.DemoEmail,
-            password = DemoSeeder.DemoPassword
-        });
+        await _client.PostAsJsonAsync("/auth/login?useCookies=true", new { email = DemoSeeder.DemoEmail, password = DemoSeeder.DemoPassword });
 
-        var response = await _client.PostAsJsonAsync("/auth/manage/info", new
-        {
-            oldPassword = DemoSeeder.DemoPassword,
-            newPassword = "Hacked123!"
-        });
+        var response = await _client.PostAsJsonAsync("/auth/manage/info", new { oldPassword = DemoSeeder.DemoPassword, newPassword = "Hacked123!" });
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
