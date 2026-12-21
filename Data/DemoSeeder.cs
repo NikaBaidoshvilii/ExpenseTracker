@@ -38,6 +38,7 @@ static class DemoSeeder
 
         await db.Expenses.Where(e => e.UserId == user.Id).ExecuteDeleteAsync();
         await db.Budgets.Where(b => b.UserId == user.Id).ExecuteDeleteAsync();
+        await db.UserSettings.Where(s => s.UserId == user.Id).ExecuteDeleteAsync();
 
         db.Expenses.AddRange(
             new Expense { Title = "Rent", Amount = 450m, Category = "Housing", Date = DateIn(0, 1), UserId = user.Id },
