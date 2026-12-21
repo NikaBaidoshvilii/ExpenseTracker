@@ -57,6 +57,57 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
     }
 
     [Fact]
+    public async Task UpdateBudget_SameCategory_ChangesAmount()
+    {
+        await _client.LoginAsync();
+
+        var response = await _client.PostAsJsonAsync("/budgets", new { amount = 100, category = "Food" });
+        var created = await response.Content.ReadFromJsonAsync<BudgetResponse>();
+        Assert.NotNull(created);
+
+        var updateResponse = await _client.PutAsJsonAsync($"/budgets/{created.Id}", new { amount = 250, category = "Food" });
+        Assert.Equal(HttpStatusCode.NoContent, updateResponse.StatusCode);
+
+        var budgets = await _client.GetFromJsonAsync<List<BudgetResponse>>("/budgets");
+        Assert.NotNull(budgets);
+
+        var budget = Assert.Single(budgets);
+        Assert.Equal(250m, budget.Amount);
+    }
+
+    [Fact]
+    public async Task DeleteBudget_RemovesBudget()
+    {
+        await _client.LoginAsync();
+
+        var response = await _client.PostAsJsonAsync("/budgets", new { amount = 100, category = "Food" });
+        var created = await response.Content.ReadFromJsonAsync<BudgetResponse>();
+        Assert.NotNull(created);
+
+        var deleteResponse = await _client.DeleteAsync($"/budgets/{created.Id}");
+        Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
+
+        var budgets = await _client.GetFromJsonAsync<List<BudgetResponse>>("/budgets");
+        Assert.NotNull(budgets);
+        Assert.Empty(budgets);
+    }
+
+    [Fact]
+    public async Task DeleteBudget_OtherUsersBudget_ReturnsNotFound()
+    {
+        await _client.LoginAsync();
+
+        var response = await _client.PostAsJsonAsync("/budgets", new { amount = 100, category = "Food" });
+        var created = await response.Content.ReadFromJsonAsync<BudgetResponse>();
+        Assert.NotNull(created);
+
+        await _client.LoginAsync();
+
+        var deleteResponse = await _client.DeleteAsync($"/budgets/{created.Id}");
+        Assert.Equal(HttpStatusCode.NotFound, deleteResponse.StatusCode);
+    }
+
+    [Fact]
     public async Task GetBudgetStatus_CalculatesSpentRemainingPercent()
     {
         await _client.LoginAsync();
