@@ -31,6 +31,7 @@ function App() {
   const [expensesRefresh, setExpensesRefresh] = useState(0);
   const [form, setForm] = useState<FormValues>(emptyForm);
   const [errors, setErrors] = useState<string[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [filterMonth, setFilterMonth] = useState("");
   const [filterYear, setFilterYear] = useState("");
@@ -66,16 +67,23 @@ function App() {
   useEffect(() => {
     if (userEmail === null) return;
 
-    fetch(`/expenses${getFilterQuery()}`).then(async (response) => {
-      if (response.status === 401) {
-        setUserEmail(null);
-        setExpenses([]);
-        return;
-      }
+    fetch(`/expenses${getFilterQuery()}`)
+      .then(async (response) => {
+        if (response.status === 401) {
+          setUserEmail(null);
+          setExpenses([]);
+          return;
+        }
 
-      const data: ExpenseResponse[] = await response.json();
-      setExpenses(data);
-    });
+        if (!response.ok) {
+          setLoadError("Could not load your expenses. Please refresh the page.");
+          return;
+        }
+
+        const data: ExpenseResponse[] = await response.json();
+        setExpenses(data);
+      })
+      .catch(() => setLoadError("Could not reach the server. Check your connection and refresh the page."));
 
     function getFilterQuery() {
       const params = new URLSearchParams();
@@ -92,16 +100,23 @@ function App() {
   useEffect(() => {
     if (userEmail === null) return;
 
-    fetch(`/expenses/summary${getFilterQuery()}`).then(async (response) => {
-      if (response.status === 401) {
-        setUserEmail(null);
-        setSummary([]);
-        return;
-      }
+    fetch(`/expenses/summary${getFilterQuery()}`)
+      .then(async (response) => {
+        if (response.status === 401) {
+          setUserEmail(null);
+          setSummary([]);
+          return;
+        }
 
-      const data: CategoryTotal[] = await response.json();
-      setSummary(data);
-    });
+        if (!response.ok) {
+          setLoadError("Could not load the summary. Please refresh the page.");
+          return;
+        }
+
+        const data: CategoryTotal[] = await response.json();
+        setSummary(data);
+      })
+      .catch(() => setLoadError("Could not reach the server. Check your connection and refresh the page."));
 
     function getFilterQuery() {
       const params = new URLSearchParams();
@@ -117,23 +132,37 @@ function App() {
   useEffect(() => {
     if (userEmail === null) return;
 
-    fetch(`/budgets/status${getFilterQuery()}`).then(async (response) => {
-      if (response.status === 401) {
-        setUserEmail(null);
-        setBudgetStatus([]);
-        return;
-      }
+    fetch(`/budgets/status${getFilterQuery()}`)
+      .then(async (response) => {
+        if (response.status === 401) {
+          setUserEmail(null);
+          setBudgetStatus([]);
+          return;
+        }
 
-      const data: BudgetStatus[] = await response.json();
-      setBudgetStatus(data);
-    });
+        if (!response.ok) {
+          setLoadError("Could not load your budgets. Please refresh the page.");
+          return;
+        }
 
-    fetch(`/budgets/total${getFilterQuery()}`).then(async (response) => {
-      if (!response.ok) return;
+        const data: BudgetStatus[] = await response.json();
+        setBudgetStatus(data);
+      })
+      .catch(() => setLoadError("Could not reach the server. Check your connection and refresh the page."));
 
-      const data: TotalBudgetStatus = await response.json();
-      setTotalBudget(data);
-    });
+    fetch(`/budgets/total${getFilterQuery()}`)
+      .then(async (response) => {
+        if (response.status === 401) return;
+
+        if (!response.ok) {
+          setLoadError("Could not load your total budget. Please refresh the page.");
+          return;
+        }
+
+        const data: TotalBudgetStatus = await response.json();
+        setTotalBudget(data);
+      })
+      .catch(() => setLoadError("Could not reach the server. Check your connection and refresh the page."));
 
     function getFilterQuery() {
       const params = new URLSearchParams();
@@ -366,6 +395,7 @@ function App() {
     setSummary([]);
     setBudgetStatus([]);
     setTotalBudget(null);
+    setLoadError(null);
     resetForm();
     resetBudgetForm();
     resetTotalBudgetForm();
@@ -430,6 +460,11 @@ function App() {
           Log out
         </button>
       </div>
+      {loadError !== null && (
+        <ul className="errors">
+          <li>{loadError}</li>
+        </ul>
+      )}
       <ExpenseForm
         values={form}
         onChange={setForm}
