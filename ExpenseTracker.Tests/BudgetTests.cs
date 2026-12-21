@@ -147,4 +147,115 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
 
         Assert.Equal(created.Id, status.Id);
     }
+
+    [Fact]
+    public async Task GetTotalBudget_CountsAllCategories()
+    {
+        await LoginAsync();
+
+        await _client.PutAsJsonAsync("/budgets/total", new { amount = 100 });
+
+        await _client.PostAsJsonAsync("/expenses", new
+        {
+            title = "Groceries",
+            amount = 30,
+            category = "Food",
+            date = "2026-10-05"
+        });
+
+        await _client.PostAsJsonAsync("/expenses", new
+        {
+            title = "Sneakers",
+            amount = 40,
+            category = "Shopping",
+            date = "2026-10-12"
+        });
+
+        await _client.PostAsJsonAsync("/expenses", new
+        {
+            title = "Big shop",
+            amount = 50,
+            category = "Food",
+            date = "2026-09-15"
+        });
+
+        var response = await _client.GetAsync("/budgets/total?month=10&year=2026");
+        var status = await response.Content.ReadFromJsonAsync<TotalBudgetStatus>();
+        Assert.NotNull(status);
+
+        Assert.Equal(100m, status.Budget);
+        Assert.Equal(70m, status.Spent);
+        Assert.Equal(30m, status.Remaining);
+        Assert.Equal(70m, status.PercentUsed);
+    }
+
+    [Fact]
+    public async Task PutTotalBudget_ZeroAmount_ReturnsBadRequest()
+    {
+        await LoginAsync();
+
+        var response = await _client.PutAsJsonAsync("/budgets/total", new
+        {
+            amount = 0
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task PutTotalBudget_Twice_UpdatesAmount()
+    {
+        await LoginAsync();
+
+        await _client.PutAsJsonAsync("/budgets/total", new
+        {
+            amount = 100
+        });
+
+        await _client.PutAsJsonAsync("/budgets/total", new
+        {
+            amount = 250
+        });
+
+        var response = await _client.GetAsync("/budgets/total");
+        var status = await response.Content.ReadFromJsonAsync<TotalBudgetStatus>();
+        Assert.NotNull(status);
+        Assert.Equal(250m, status.Budget);
+    }
+
+    [Fact]
+    public async Task DeleteTotalBudget_RemovesBudget()
+    {
+        await LoginAsync();
+
+        await _client.PutAsJsonAsync("/budgets/total", new
+        {
+            amount = 100
+        });
+
+        await _client.DeleteAsync("/budgets/total");
+
+        var response = await _client.GetAsync("/budgets/total");
+        var status = await response.Content.ReadFromJsonAsync<TotalBudgetStatus>();
+        Assert.NotNull(status);
+        Assert.Null(status.Budget);
+    }
+
+    [Fact]
+    public async Task GetTotalBudget_OtherUser_ReturnsNoBudget()
+    {
+        await LoginAsync();
+
+        await _client.PutAsJsonAsync("/budgets/total", new
+        {
+            amount = 100
+        });
+
+        await LoginAsync();
+
+        var response = await _client.GetAsync("/budgets/total");
+        var status = await response.Content.ReadFromJsonAsync<TotalBudgetStatus>();
+        Assert.NotNull(status);
+        Assert.Null(status.Budget);
+    }
 }
