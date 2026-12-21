@@ -8,23 +8,6 @@ public class ExpenseTests(TestFactory factory) : IClassFixture<TestFactory>
 {
     private readonly HttpClient _client = factory.CreateClient();
 
-    private async Task LoginAsync()
-    {
-        var email = $"{Guid.NewGuid()}@test.com";
-
-        await _client.PostAsJsonAsync("/auth/register", new
-        {
-            email = email,
-            password = "Test123!"
-        });
-
-        await _client.PostAsJsonAsync("/auth/login?useCookies=true", new
-        {
-            email = email,
-            password = "Test123!"
-        });
-    }
-
     [Fact]
     public async Task Ping_ReturnsPong()
     {
@@ -40,7 +23,7 @@ public class ExpenseTests(TestFactory factory) : IClassFixture<TestFactory>
     [Fact]
     public async Task CreateExpense_ValidData_ReturnsCreated()
     {
-        await LoginAsync();
+        await _client.LoginAsync();
 
         var response = await _client.PostAsJsonAsync("/expenses", new
         {
@@ -56,7 +39,7 @@ public class ExpenseTests(TestFactory factory) : IClassFixture<TestFactory>
     [Fact]
     public async Task CreateExpense_EmptyTitle_ReturnsBadRequest()
     {
-        await LoginAsync();
+        await _client.LoginAsync();
 
         var response = await _client.PostAsJsonAsync("/expenses", new
         {
@@ -72,7 +55,7 @@ public class ExpenseTests(TestFactory factory) : IClassFixture<TestFactory>
     [Fact]
     public async Task GetExpense_AfterCreate_ReturnsIt()
     {
-        await LoginAsync();
+        await _client.LoginAsync();
 
         var createdResponse = await _client.PostAsJsonAsync("/expenses", new
         {
@@ -96,7 +79,7 @@ public class ExpenseTests(TestFactory factory) : IClassFixture<TestFactory>
     [Fact]
     public async Task GetExpense_NonExistentId_ReturnsNotFound()
     {
-        await LoginAsync();
+        await _client.LoginAsync();
 
         var response = await _client.GetAsync("/expenses/99999");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -105,7 +88,7 @@ public class ExpenseTests(TestFactory factory) : IClassFixture<TestFactory>
     [Fact]
     public async Task DeleteExpense_ThenGet_ReturnsNotFound()
     {
-        await LoginAsync();
+        await _client.LoginAsync();
 
         var createdResponse = await _client.PostAsJsonAsync("/expenses", new
         {
@@ -135,7 +118,7 @@ public class ExpenseTests(TestFactory factory) : IClassFixture<TestFactory>
     [Fact]
     public async Task GetExpense_OtherUsersExpense_ReturnsNotFound()
     {
-        await LoginAsync();
+        await _client.LoginAsync();
 
         var createdResponse = await _client.PostAsJsonAsync("/expenses", new
         {
@@ -148,7 +131,7 @@ public class ExpenseTests(TestFactory factory) : IClassFixture<TestFactory>
         var created = await createdResponse.Content.ReadFromJsonAsync<ExpenseResponse>();
         Assert.NotNull(created);
 
-        await LoginAsync();
+        await _client.LoginAsync();
 
         var getResponse = await _client.GetAsync($"/expenses/{created.Id}");
         Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
@@ -157,7 +140,7 @@ public class ExpenseTests(TestFactory factory) : IClassFixture<TestFactory>
     [Fact]
     public async Task GetExpenses_ReturnsNewestFirst()
     {
-        await LoginAsync();
+        await _client.LoginAsync();
 
         await _client.PostAsJsonAsync("/expenses", new { title = "Rent", amount = 400, category = "Housing", date = "2026-11-01" });
         await _client.PostAsJsonAsync("/expenses", new { title = "Lunch", amount = 12, category = "Food", date = "2026-11-20" });
@@ -177,7 +160,7 @@ public class ExpenseTests(TestFactory factory) : IClassFixture<TestFactory>
     [Fact]
     public async Task CreateExpense_CategoryWithSpaces_SavesTrimmed()
     {
-        await LoginAsync();
+        await _client.LoginAsync();
 
         var response = await _client.PostAsJsonAsync("/expenses", new { title = "Lunch", amount = 12, category = " Food ", date = "2026-11-20" });
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -190,7 +173,7 @@ public class ExpenseTests(TestFactory factory) : IClassFixture<TestFactory>
     [Fact]
     public async Task UpdateExpense_CategoryWithSpaces_SavesTrimmed()
     {
-        await LoginAsync();
+        await _client.LoginAsync();
 
         var createdResponse = await _client.PostAsJsonAsync("/expenses", new { title = "Taxi", amount = 8, category = "Food", date = "2026-11-20" });
         var created = await createdResponse.Content.ReadFromJsonAsync<ExpenseResponse>();

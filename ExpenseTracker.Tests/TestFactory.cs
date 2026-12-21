@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 public class TestFactory : WebApplicationFactory<Program>
 {
     private readonly string _dbName = $"expensetracker_test_{Guid.NewGuid():N}";
+    private bool _databaseDeleted;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -15,15 +16,13 @@ public class TestFactory : WebApplicationFactory<Program>
 
     protected override void Dispose(bool disposing)
     {
-        try
+        if (disposing && !_databaseDeleted)
         {
+            _databaseDeleted = true;
+
             using var scope = Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             db.Database.EnsureDeleted();
-        }
-        catch
-        {
-            
         }
 
         base.Dispose(disposing);
