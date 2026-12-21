@@ -28,6 +28,7 @@ const DEMO_PASSWORD = "Demo123!";
 
 function App() {
   const [expenses, setExpenses] = useState<ExpenseResponse[]>([]);
+  const [expensesRefresh, setExpensesRefresh] = useState(0);
   const [form, setForm] = useState<FormValues>(emptyForm);
   const [errors, setErrors] = useState<string[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -86,7 +87,7 @@ function App() {
       const text = params.toString();
       return text ? `?${text}` : "";
     }
-  }, [filterMonth, filterYear, filterCategory, userEmail]);
+  }, [filterMonth, filterYear, filterCategory, userEmail, expensesRefresh]);
 
   useEffect(() => {
     if (userEmail === null) return;
@@ -175,14 +176,7 @@ function App() {
       return;
     }
 
-    if (editingId === null) {
-      const created: ExpenseResponse = await response.json();
-      setExpenses([...expenses, created]);
-    } else {
-      const updated: ExpenseResponse = { ...expense, id: editingId };
-      setExpenses(expenses.map((item) => (item.id === editingId ? updated : item)));
-    }
-
+    setExpensesRefresh(expensesRefresh + 1);
     resetForm();
   }
 
