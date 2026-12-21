@@ -12,11 +12,7 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
     {
         await _client.LoginAsync();
 
-        var response = await _client.PostAsJsonAsync("/budgets", new
-        {
-            amount = 50,
-            category = "Food"
-        });
+        var response = await _client.PostAsJsonAsync("/budgets", new { amount = 50, category = "Food" });
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
@@ -26,17 +22,9 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
     {
         await _client.LoginAsync();
 
-        await _client.PostAsJsonAsync("/budgets", new
-        {
-            amount = 100,
-            category = "Food"
-        });
+        await _client.PostAsJsonAsync("/budgets", new { amount = 100, category = "Food" });
 
-        var response = await _client.PostAsJsonAsync("/budgets", new
-        {
-            amount = 200,
-            category = " food "
-        });
+        var response = await _client.PostAsJsonAsync("/budgets", new { amount = 200, category = " food " });
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
@@ -46,11 +34,7 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
     {
         await _client.LoginAsync();
 
-        var response = await _client.PostAsJsonAsync("/budgets", new
-        {
-            amount = 50,
-            category = ""
-        });
+        var response = await _client.PostAsJsonAsync("/budgets", new { amount = 50, category = "" });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -60,22 +44,14 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
     {
         await _client.LoginAsync();
 
-        var response = await _client.PostAsJsonAsync("/budgets", new
-        {
-            amount = 100,
-            category = "Food"
-        });
+        var response = await _client.PostAsJsonAsync("/budgets", new { amount = 100, category = "Food" });
 
         var created = await response.Content.ReadFromJsonAsync<BudgetResponse>();
         Assert.NotNull(created);
 
         await _client.LoginAsync();
 
-        var updateResponse = await _client.PutAsJsonAsync($"/budgets/{created.Id}", new
-        {
-            amount = 500,
-            category = "Food"
-        });
+        var updateResponse = await _client.PutAsJsonAsync($"/budgets/{created.Id}", new { amount = 500, category = "Food" });
 
         Assert.Equal(HttpStatusCode.NotFound, updateResponse.StatusCode);
     }
@@ -85,38 +61,16 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
     {
         await _client.LoginAsync();
 
-        var response = await _client.PostAsJsonAsync("/budgets", new
-        {
-            amount = 100,
-            category = "Food"
-        });
+        var response = await _client.PostAsJsonAsync("/budgets", new { amount = 100, category = "Food" });
 
         var created = await response.Content.ReadFromJsonAsync<BudgetResponse>();
         Assert.NotNull(created);
 
-        await _client.PostAsJsonAsync("/expenses", new
-        {
-            title = "Groceries",
-            amount = 30,
-            category = "Food",
-            date = "2026-10-05"
-        });
+        await _client.PostAsJsonAsync("/expenses", new { title = "Groceries", amount = 30, category = "Food", date = "2026-10-05" });
 
-        await _client.PostAsJsonAsync("/expenses", new
-        {
-            title = "Restaurant",
-            amount = 45,
-            category = "food",
-            date = "2026-10-20"
-        });
+        await _client.PostAsJsonAsync("/expenses", new { title = "Restaurant", amount = 45, category = "food", date = "2026-10-20" });
 
-        await _client.PostAsJsonAsync("/expenses", new
-        {
-            title = "Big shop",
-            amount = 100,
-            category = "Food",
-            date = "2026-09-15"
-        });
+        await _client.PostAsJsonAsync("/expenses", new { title = "Big shop", amount = 100, category = "Food", date = "2026-09-15" });
 
         var getResponse = await _client.GetAsync("/budgets/status?month=10&year=2026");
         var fetched = await getResponse.Content.ReadFromJsonAsync<List<BudgetStatus>>();
@@ -138,29 +92,11 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
 
         await _client.PutAsJsonAsync("/budgets/total", new { amount = 100 });
 
-        await _client.PostAsJsonAsync("/expenses", new
-        {
-            title = "Groceries",
-            amount = 30,
-            category = "Food",
-            date = "2026-10-05"
-        });
+        await _client.PostAsJsonAsync("/expenses", new { title = "Groceries", amount = 30, category = "Food", date = "2026-10-05" });
 
-        await _client.PostAsJsonAsync("/expenses", new
-        {
-            title = "Sneakers",
-            amount = 40,
-            category = "Shopping",
-            date = "2026-10-12"
-        });
+        await _client.PostAsJsonAsync("/expenses", new { title = "Sneakers", amount = 40, category = "Shopping", date = "2026-10-12" });
 
-        await _client.PostAsJsonAsync("/expenses", new
-        {
-            title = "Big shop",
-            amount = 50,
-            category = "Food",
-            date = "2026-09-15"
-        });
+        await _client.PostAsJsonAsync("/expenses", new { title = "Big shop", amount = 50, category = "Food", date = "2026-09-15" });
 
         var response = await _client.GetAsync("/budgets/total?month=10&year=2026");
         var status = await response.Content.ReadFromJsonAsync<TotalBudgetStatus>();
@@ -177,10 +113,7 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
     {
         await _client.LoginAsync();
 
-        var response = await _client.PutAsJsonAsync("/budgets/total", new
-        {
-            amount = 0
-        });
+        var response = await _client.PutAsJsonAsync("/budgets/total", new { amount = 0 });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -190,15 +123,9 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
     {
         await _client.LoginAsync();
 
-        await _client.PutAsJsonAsync("/budgets/total", new
-        {
-            amount = 100
-        });
+        await _client.PutAsJsonAsync("/budgets/total", new { amount = 100 });
 
-        await _client.PutAsJsonAsync("/budgets/total", new
-        {
-            amount = 250
-        });
+        await _client.PutAsJsonAsync("/budgets/total", new { amount = 250 });
 
         var response = await _client.GetAsync("/budgets/total");
         var status = await response.Content.ReadFromJsonAsync<TotalBudgetStatus>();
@@ -211,10 +138,7 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
     {
         await _client.LoginAsync();
 
-        await _client.PutAsJsonAsync("/budgets/total", new
-        {
-            amount = 100
-        });
+        await _client.PutAsJsonAsync("/budgets/total", new { amount = 100 });
 
         await _client.DeleteAsync("/budgets/total");
 
@@ -229,10 +153,7 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
     {
         await _client.LoginAsync();
 
-        await _client.PutAsJsonAsync("/budgets/total", new
-        {
-            amount = 100
-        });
+        await _client.PutAsJsonAsync("/budgets/total", new { amount = 100 });
 
         await _client.LoginAsync();
 
