@@ -173,6 +173,37 @@ public class ExpenseTests(TestFactory factory) : IClassFixture<TestFactory>
         Assert.Equal(new[] { "Taxi", "Lunch", "Rent" }, titles);
     }
 
+
+    [Fact]
+    public async Task CreateExpense_CategoryWithSpaces_SavesTrimmed()
+    {
+        await LoginAsync();
+
+        var response = await _client.PostAsJsonAsync("/expenses", new { title = "Lunch", amount = 12, category = " Food ", date = "2026-11-20" });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var created = await response.Content.ReadFromJsonAsync<ExpenseResponse>();
+        Assert.NotNull(created);
+        Assert.Equal("Food", created.Category);
+    }
+
+    [Fact]
+    public async Task UpdateExpense_CategoryWithSpaces_SavesTrimmed()
+    {
+        await LoginAsync();
+
+        var createdResponse = await _client.PostAsJsonAsync("/expenses", new { title = "Taxi", amount = 8, category = "Food", date = "2026-11-20" });
+        var created = await createdResponse.Content.ReadFromJsonAsync<ExpenseResponse>();
+        Assert.NotNull(created);
+
+        var updateResponse = await _client.PutAsJsonAsync($"/expenses/{created.Id}", new { title = "Taxi", amount = 8, category = " Transport ", date = "2026-11-20" });
+        Assert.Equal(HttpStatusCode.NoContent, updateResponse.StatusCode);
+
+        var updated = await _client.GetFromJsonAsync<ExpenseResponse>($"/expenses/{created.Id}");
+        Assert.NotNull(updated);
+        Assert.Equal("Transport", updated.Category);
+    }
+
     [Fact]
     public async Task ChangePassword_DemoUser_ReturnsForbidden()
     {

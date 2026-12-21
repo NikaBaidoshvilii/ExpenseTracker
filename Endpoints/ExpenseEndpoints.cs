@@ -91,7 +91,7 @@ static class ExpenseEndpoints
                 return Results.ValidationProblem(errors);
             }
 
-            var expense = new Expense { Title = request.Title, Amount = request.Amount, Category = request.Category, Date = request.Date, UserId = userId };
+            var expense = new Expense { Title = request.Title, Amount = request.Amount, Category = request.Category.Trim(), Date = request.Date, UserId = userId };
             db.Expenses.Add(expense);
 
             await db.SaveChangesAsync();
@@ -117,7 +117,7 @@ static class ExpenseEndpoints
 
             expense.Title = request.Title;
             expense.Amount = request.Amount;
-            expense.Category = request.Category;
+            expense.Category = request.Category.Trim();
             expense.Date = request.Date;
 
             await db.SaveChangesAsync();
