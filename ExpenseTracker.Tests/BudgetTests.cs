@@ -7,27 +7,10 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
 {
     private readonly HttpClient _client = factory.CreateClient();
 
-    private async Task LoginAsync()
-    {
-        var email = $"{Guid.NewGuid()}@test.com";
-
-        await _client.PostAsJsonAsync("/auth/register", new
-        {
-            email = email,
-            password = "Test123!"
-        });
-
-        await _client.PostAsJsonAsync("/auth/login?useCookies=true", new
-        {
-            email = email,
-            password = "Test123!"
-        });
-    }
-
     [Fact]
     public async Task CreateBudget_ValidData_ReturnsCreated()
     {
-        await LoginAsync();
+        await _client.LoginAsync();
 
         var response = await _client.PostAsJsonAsync("/budgets", new
         {
@@ -41,7 +24,7 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
     [Fact]
     public async Task CreateBudget_DuplicateCategory_ReturnsConflict()
     {
-        await LoginAsync();
+        await _client.LoginAsync();
 
         await _client.PostAsJsonAsync("/budgets", new
         {
@@ -61,7 +44,7 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
     [Fact]
     public async Task CreateBudget_EmptyCategory_ReturnsBadRequest()
     {
-        await LoginAsync();
+        await _client.LoginAsync();
 
         var response = await _client.PostAsJsonAsync("/budgets", new
         {
@@ -75,7 +58,7 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
     [Fact]
     public async Task UpdateBudget_OtherUsersBudget_ReturnsNotFound()
     {
-        await LoginAsync();
+        await _client.LoginAsync();
 
         var response = await _client.PostAsJsonAsync("/budgets", new
         {
@@ -86,7 +69,7 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
         var created = await response.Content.ReadFromJsonAsync<BudgetResponse>();
         Assert.NotNull(created);
 
-        await LoginAsync();
+        await _client.LoginAsync();
 
         var updateResponse = await _client.PutAsJsonAsync($"/budgets/{created.Id}", new
         {
@@ -100,7 +83,7 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
     [Fact]
     public async Task GetBudgetStatus_CalculatesSpentRemainingPercent()
     {
-        await LoginAsync();
+        await _client.LoginAsync();
 
         var response = await _client.PostAsJsonAsync("/budgets", new
         {
@@ -151,7 +134,7 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
     [Fact]
     public async Task GetTotalBudget_CountsAllCategories()
     {
-        await LoginAsync();
+        await _client.LoginAsync();
 
         await _client.PutAsJsonAsync("/budgets/total", new { amount = 100 });
 
@@ -192,7 +175,7 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
     [Fact]
     public async Task PutTotalBudget_ZeroAmount_ReturnsBadRequest()
     {
-        await LoginAsync();
+        await _client.LoginAsync();
 
         var response = await _client.PutAsJsonAsync("/budgets/total", new
         {
@@ -205,7 +188,7 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
     [Fact]
     public async Task PutTotalBudget_Twice_UpdatesAmount()
     {
-        await LoginAsync();
+        await _client.LoginAsync();
 
         await _client.PutAsJsonAsync("/budgets/total", new
         {
@@ -226,7 +209,7 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
     [Fact]
     public async Task DeleteTotalBudget_RemovesBudget()
     {
-        await LoginAsync();
+        await _client.LoginAsync();
 
         await _client.PutAsJsonAsync("/budgets/total", new
         {
@@ -244,14 +227,14 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
     [Fact]
     public async Task GetTotalBudget_OtherUser_ReturnsNoBudget()
     {
-        await LoginAsync();
+        await _client.LoginAsync();
 
         await _client.PutAsJsonAsync("/budgets/total", new
         {
             amount = 100
         });
 
-        await LoginAsync();
+        await _client.LoginAsync();
 
         var response = await _client.GetAsync("/budgets/total");
         var status = await response.Content.ReadFromJsonAsync<TotalBudgetStatus>();
