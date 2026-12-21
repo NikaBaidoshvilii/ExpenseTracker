@@ -36,7 +36,7 @@ static class ExpenseEndpoints
                 query = query.Where(e => e.Category.ToLower() == category.ToLower());
             }
 
-            return Results.Ok(await query.Select(e => ExpenseResponse.From(e)).ToListAsync());
+            return Results.Ok(await query.OrderByDescending(e => e.Date).ThenByDescending(e => e.Id).Select(e => ExpenseResponse.From(e)).ToListAsync());
         });
 
         group.MapGet("/{id}", async (int id, AppDbContext db, ClaimsPrincipal user) =>
