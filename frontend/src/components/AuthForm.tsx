@@ -30,12 +30,19 @@ function AuthForm({
         ))}
       </ul>
       <form className="auth-form" onSubmit={onLogin}>
-        <input type="email" value={email} onChange={(e) => onEmailChange(e.target.value)} placeholder="Email" />
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => onEmailChange(e.target.value)}
+          placeholder="Email"
+          aria-label="Email"
+        />
         <input
           type="password"
           value={password}
           onChange={(e) => onPasswordChange(e.target.value)}
           placeholder="Password"
+          aria-label="Password"
         />
         <button type="submit" className="submit-button">
           Log in

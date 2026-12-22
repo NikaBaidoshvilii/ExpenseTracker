@@ -25,6 +25,7 @@ function BudgetForm({ values, onChange, errors, onSubmit, onCancel, unbudgetedSp
           value={values.category}
           onChange={(e) => onChange({ ...values, category: e.target.value })}
           placeholder="Category"
+          aria-label="Budget Category"
         />
         <input
           type="number"
@@ -32,6 +33,7 @@ function BudgetForm({ values, onChange, errors, onSubmit, onCancel, unbudgetedSp
           value={values.amount}
           onChange={(e) => onChange({ ...values, amount: e.target.value })}
           placeholder="Amount"
+          aria-label="Budget Amount"
         />
         <button type="submit" className="submit-button">
           Save
