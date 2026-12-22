@@ -8,10 +8,6 @@
   font-size: 0.9rem;
 }
 
-.summary-row span::first-letter {
-  text-transform: uppercase;
-}
-
 .bar {
   background: steelblue;
   height: 16px;

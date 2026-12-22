@@ -24,6 +24,7 @@ function ExpenseForm({ values, onChange, errors, isEditing, onSubmit, onCancel }
           value={values.title}
           onChange={(e) => onChange({ ...values, title: e.target.value })}
           placeholder="Title"
+          aria-label="Title"
         />
         <input
           value={values.amount}
@@ -31,17 +32,19 @@ function ExpenseForm({ values, onChange, errors, isEditing, onSubmit, onCancel }
           type="number"
           step="0.01"
           placeholder="Amount"
+          aria-label="Amount"
         />
         <input
           value={values.category}
           onChange={(e) => onChange({ ...values, category: e.target.value })}
           placeholder="Category"
+          aria-label="Category"
         />
         <input
           value={values.date}
           onChange={(e) => onChange({ ...values, date: e.target.value })}
           type="date"
-          placeholder="Date"
+          aria-label="Date"
         />
         <button type="submit" className="submit-button">
           {isEditing ? "Save" : "Add"}

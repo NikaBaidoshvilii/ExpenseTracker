@@ -23,6 +23,7 @@ function TotalBudgetForm({ amount, onChange, errors, onSubmit, onCancel }: Total
           value={amount}
           onChange={(e) => onChange(e.target.value)}
           placeholder="Amount per month"
+          aria-label="Total budget per month"
         />
         <button type="submit" className="submit-button">
           Save
