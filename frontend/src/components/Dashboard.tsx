@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useBudgets } from "../hooks/useBudgets";
+import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { useExpenses } from "../hooks/useExpenses";
 import BudgetForm from "./BudgetForm";
 import BudgetList from "./BudgetList";
@@ -19,6 +20,8 @@ function Dashboard({ userEmail, onLogOut, onSessionExpired }: DashboardProps) {
   const [filterMonth, setFilterMonth] = useState("");
   const [filterYear, setFilterYear] = useState("");
   const [filterCategory, setFilterCategory] = useState("");
+  const debouncedYear = useDebouncedValue(filterYear, 400);
+  const debouncedCategory = useDebouncedValue(filterCategory, 400);
   const {
     expenses,
     summary,
@@ -31,7 +34,7 @@ function Dashboard({ userEmail, onLogOut, onSessionExpired }: DashboardProps) {
     handleDelete,
     startEdit,
     resetForm,
-  } = useExpenses(filterMonth, filterYear, filterCategory, onSessionExpired);
+  } = useExpenses(filterMonth, debouncedYear, debouncedCategory, onSessionExpired);
 
   const {
     loadError: budgetsError,
@@ -55,7 +58,7 @@ function Dashboard({ userEmail, onLogOut, onSessionExpired }: DashboardProps) {
     handleTotalBudgetDelete,
     startTotalBudgetEdit,
     resetTotalBudgetForm,
-  } = useBudgets(filterMonth, filterYear, expenses, onSessionExpired);
+  } = useBudgets(filterMonth, debouncedYear, expenses, onSessionExpired);
 
   const unbudgetedSpending = summary.filter(
     (item) => !budgetStatus.some((b) => b.category.toLowerCase() === item.category.toLowerCase()),
@@ -98,7 +101,7 @@ function Dashboard({ userEmail, onLogOut, onSessionExpired }: DashboardProps) {
           budgets={budgetStatus}
           total={totalBudget}
           month={filterMonth}
-          year={filterYear}
+          year={debouncedYear}
           onDelete={handleBudgetDelete}
           onEdit={startBudgetEdit}
           onEditTotal={startTotalBudgetEdit}
