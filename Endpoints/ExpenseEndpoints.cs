@@ -11,25 +11,13 @@ static class ExpenseEndpoints
         {
             var userId = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
-            if (month is not null && (month < 1 || month > 12))
+            var errors = MonthValidation.Validate(month);
+            if (errors.Count > 0)
             {
-                return Results.ValidationProblem(new Dictionary<string, string[]>
-                {
-                    ["month"] = ["Month must be between 1 and 12."]
-                });
+                return Results.ValidationProblem(errors);
             }
 
-            var query = db.Expenses.Where(e => e.UserId == userId);
-
-            if (month is not null)
-            {
-                query = query.Where(e => e.Date.Month == month);
-            }
-
-            if (year is not null)
-            {
-                query = query.Where(e => e.Date.Year == year);
-            }
+            var query = db.Expenses.Where(e => e.UserId == userId).InMonth(month, year);
 
             if (category is not null)
             {
@@ -57,25 +45,13 @@ static class ExpenseEndpoints
         {
             var userId = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
-            if (month is not null && (month < 1 || month > 12))
+            var errors = MonthValidation.Validate(month);
+            if (errors.Count > 0)
             {
-                return Results.ValidationProblem(new Dictionary<string, string[]>
-                {
-                    ["month"] = ["Month must be between 1 and 12."]
-                });
+                return Results.ValidationProblem(errors);
             }
 
-            var query = db.Expenses.Where(e => e.UserId == userId);
-
-            if (month is not null)
-            {
-                query = query.Where(e => e.Date.Month == month);
-            }
-
-            if (year is not null)
-            {
-                query = query.Where(e => e.Date.Year == year);
-            }
+            var query = db.Expenses.Where(e => e.UserId == userId).InMonth(month, year);
 
             var expenses = await query.ToListAsync();
             return Results.Ok(expenses.GroupBy(e => e.Category.ToLower()).Select(g => new CategoryTotal(g.First().Category, g.Sum(e => e.Amount))).ToList());

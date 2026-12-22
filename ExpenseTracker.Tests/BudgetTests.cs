@@ -160,6 +160,21 @@ public class BudgetTests(TestFactory factory) : IClassFixture<TestFactory>
     }
 
     [Fact]
+    public async Task GetTotalBudget_NoMonth_UsesCurrentMonth()
+    {
+        await _client.LoginAsync();
+
+        var today = DateOnly.FromDateTime(DateTime.Today);
+
+        await _client.PostAsJsonAsync("/expenses", new { title = "This month", amount = 30, category = "Food", date = today });
+        await _client.PostAsJsonAsync("/expenses", new { title = "Earlier", amount = 50, category = "Food", date = today.AddMonths(-2) });
+
+        var status = await _client.GetFromJsonAsync<TotalBudgetStatus>("/budgets/total");
+        Assert.NotNull(status);
+        Assert.Equal(30m, status.Spent);
+    }
+
+    [Fact]
     public async Task PutTotalBudget_ZeroAmount_ReturnsBadRequest()
     {
         await _client.LoginAsync();

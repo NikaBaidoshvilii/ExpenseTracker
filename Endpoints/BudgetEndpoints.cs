@@ -23,22 +23,19 @@ static class BudgetEndpoints
         {
             var userId = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
-            var today = DateOnly.FromDateTime(DateTime.Today);
-            var selectedMonth = month ?? today.Month;
-            var selectedYear = year ?? today.Year;
-
-            if (selectedMonth < 1 || selectedMonth > 12)
+            var errors = MonthValidation.Validate(month);
+            if (errors.Count > 0)
             {
-                return Results.ValidationProblem(new Dictionary<string, string[]>
-                {
-                    ["month"] = ["Month must be between 1 and 12."]
-                });
+                return Results.ValidationProblem(errors);
             }
+
+            var today = DateOnly.FromDateTime(DateTime.Today);
 
             var budgets = await db.Budgets.Where(b => b.UserId == userId).OrderBy(b => b.Category).ToListAsync();
 
             var expenses = await db.Expenses
-                .Where(e => e.UserId == userId && e.Date.Month == selectedMonth && e.Date.Year == selectedYear)
+                .Where(e => e.UserId == userId)
+                .InMonth(month ?? today.Month, year ?? today.Year)
                 .ToListAsync();
 
             var status = budgets.Select(b =>
@@ -60,23 +57,20 @@ static class BudgetEndpoints
         {
             var userId = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
-            var today = DateOnly.FromDateTime(DateTime.Today);
-            var selectedMonth = month ?? today.Month;
-            var selectedYear = year ?? today.Year;
-
-            if (selectedMonth < 1 || selectedMonth > 12)
+            var errors = MonthValidation.Validate(month);
+            if (errors.Count > 0)
             {
-                return Results.ValidationProblem(new Dictionary<string, string[]>
-                {
-                    ["month"] = ["Month must be between 1 and 12."]
-                });
+                return Results.ValidationProblem(errors);
             }
+
+            var today = DateOnly.FromDateTime(DateTime.Today);
 
             var settings = await db.UserSettings.FirstOrDefaultAsync(s => s.UserId == userId);
             var budget = settings?.MonthlyBudget;
 
             var spent = await db.Expenses
-                .Where(e => e.UserId == userId && e.Date.Month == selectedMonth && e.Date.Year == selectedYear)
+                .Where(e => e.UserId == userId)
+                .InMonth(month ?? today.Month, year ?? today.Year)
                 .SumAsync(e => e.Amount);
 
             if (budget is null)
