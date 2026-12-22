@@ -1,6 +1,5 @@
 ﻿using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace ExpenseTracker.Tests;
 
@@ -212,7 +211,9 @@ public class ExpenseTests(TestFactory factory) : IClassFixture<TestFactory>
     [Theory]
     [InlineData("/expenses?month=13")]
     [InlineData("/expenses/summary?month=13")]
-    public async Task GetExpensesAndSummary_InvalidMonth_ReturnsBadRequest(string url)
+    [InlineData("/budgets/status?month=13")]
+    [InlineData("/budgets/total?month=13")]
+    public async Task MonthFilter_InvalidMonth_ReturnsBadRequest(string url)
     {
         await _client.LoginAsync();
 
