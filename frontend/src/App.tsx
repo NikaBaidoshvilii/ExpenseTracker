@@ -10,7 +10,6 @@ import type {
   ExpenseResponse,
   FormValues,
   UserInfo,
-  ValidationProblem,
   BudgetStatus,
   TotalBudgetStatus,
   BudgetFormValues,
@@ -19,6 +18,7 @@ import type {
 import BudgetList from "./components/BudgetList";
 import BudgetForm from "./components/BudgetForm";
 import TotalBudgetForm from "./components/TotalBudgetForm";
+import { getFilterQuery, readErrors, sendJson } from "./api";
 
 const emptyForm: FormValues = { title: "", amount: "", category: "", date: "" };
 const emptyBudgetForm: BudgetFormValues = { category: "", amount: "" };
@@ -67,7 +67,7 @@ function App() {
   useEffect(() => {
     if (userEmail === null) return;
 
-    fetch(`/expenses${getFilterQuery()}`)
+    fetch(`/expenses${getFilterQuery(filterMonth, filterYear, filterCategory)}`)
       .then(async (response) => {
         if (response.status === 401) {
           setUserEmail(null);
@@ -84,23 +84,12 @@ function App() {
         setExpenses(data);
       })
       .catch(() => setLoadError("Could not reach the server. Check your connection and refresh the page."));
-
-    function getFilterQuery() {
-      const params = new URLSearchParams();
-
-      if (filterMonth) params.set("month", filterMonth);
-      if (filterYear) params.set("year", filterYear);
-      if (filterCategory) params.set("category", filterCategory);
-
-      const text = params.toString();
-      return text ? `?${text}` : "";
-    }
   }, [filterMonth, filterYear, filterCategory, userEmail, expensesRefresh]);
 
   useEffect(() => {
     if (userEmail === null) return;
 
-    fetch(`/expenses/summary${getFilterQuery()}`)
+    fetch(`/expenses/summary${getFilterQuery(filterMonth, filterYear)}`)
       .then(async (response) => {
         if (response.status === 401) {
           setUserEmail(null);
@@ -117,22 +106,12 @@ function App() {
         setSummary(data);
       })
       .catch(() => setLoadError("Could not reach the server. Check your connection and refresh the page."));
-
-    function getFilterQuery() {
-      const params = new URLSearchParams();
-
-      if (filterMonth) params.set("month", filterMonth);
-      if (filterYear) params.set("year", filterYear);
-
-      const text = params.toString();
-      return text ? `?${text}` : "";
-    }
   }, [filterMonth, filterYear, expenses, userEmail]);
 
   useEffect(() => {
     if (userEmail === null) return;
 
-    fetch(`/budgets/status${getFilterQuery()}`)
+    fetch(`/budgets/status${getFilterQuery(filterMonth, filterYear)}`)
       .then(async (response) => {
         if (response.status === 401) {
           setUserEmail(null);
@@ -150,7 +129,7 @@ function App() {
       })
       .catch(() => setLoadError("Could not reach the server. Check your connection and refresh the page."));
 
-    fetch(`/budgets/total${getFilterQuery()}`)
+    fetch(`/budgets/total${getFilterQuery(filterMonth, filterYear)}`)
       .then(async (response) => {
         if (response.status === 401) return;
 
@@ -163,16 +142,6 @@ function App() {
         setTotalBudget(data);
       })
       .catch(() => setLoadError("Could not reach the server. Check your connection and refresh the page."));
-
-    function getFilterQuery() {
-      const params = new URLSearchParams();
-
-      if (filterMonth) params.set("month", filterMonth);
-      if (filterYear) params.set("year", filterYear);
-
-      const text = params.toString();
-      return text ? `?${text}` : "";
-    }
   }, [filterMonth, filterYear, expenses, userEmail, budgetRefresh]);
 
   async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
@@ -188,11 +157,7 @@ function App() {
     const url = editingId === null ? "/expenses" : `/expenses/${editingId}`;
     const method = editingId === null ? "POST" : "PUT";
 
-    const response = await fetch(url, {
-      method: method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(expense),
-    });
+    const response = await sendJson(url, method, expense);
 
     if (response.status === 401) {
       clearSession();
@@ -200,8 +165,7 @@ function App() {
     }
 
     if (!response.ok) {
-      const problem: ValidationProblem = await response.json();
-      setErrors(Object.values(problem.errors).flat());
+      setErrors(await readErrors(response));
       return;
     }
 
@@ -234,11 +198,7 @@ function App() {
 
     const url = editingBudgetId === null ? "/budgets" : `/budgets/${editingBudgetId}`;
     const method = editingBudgetId === null ? "POST" : "PUT";
-    const response = await fetch(url, {
-      method: method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(budget),
-    });
+    const response = await sendJson(url, method, budget);
 
     if (response.status === 401) {
       clearSession();
@@ -252,8 +212,7 @@ function App() {
     }
 
     if (!response.ok) {
-      const problem: ValidationProblem = await response.json();
-      setBudgetErrors(Object.values(problem.errors).flat());
+      setBudgetErrors(await readErrors(response));
       return;
     }
 
@@ -280,11 +239,7 @@ function App() {
   async function handleTotalBudgetSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    const response = await fetch("/budgets/total", {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ amount: Number(totalBudgetAmount) }),
-    });
+    const response = await sendJson("/budgets/total", "PUT", { amount: Number(totalBudgetAmount) });
 
     if (response.status === 401) {
       clearSession();
@@ -292,8 +247,7 @@ function App() {
     }
 
     if (!response.ok) {
-      const problem: ValidationProblem = await response.json();
-      setTotalBudgetErrors(Object.values(problem.errors).flat());
+      setTotalBudgetErrors(await readErrors(response));
       return;
     }
 
@@ -348,10 +302,9 @@ function App() {
   }
 
   async function logIn(loginEmail: string, loginPassword: string) {
-    const response = await fetch("/auth/login?useCookies=true", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: loginEmail, password: loginPassword }),
+    const response = await sendJson("/auth/login?useCookies=true", "POST", {
+      email: loginEmail,
+      password: loginPassword,
     });
 
     if (!response.ok) {
@@ -374,15 +327,10 @@ function App() {
   }
 
   async function handleRegister() {
-    const response = await fetch("/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
+    const response = await sendJson("/auth/register", "POST", { email, password });
 
     if (!response.ok) {
-      const problem: ValidationProblem = await response.json();
-      setAuthErrors(Object.values(problem.errors).flat());
+      setAuthErrors(await readErrors(response));
       return;
     }
 
